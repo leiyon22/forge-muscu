@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c0c0e">
+<title>Forge — Suivi Musculation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0e;--sf:#16161a;--sf2:#1e1e24;--sf3:#27272f;--bd:rgba(255,255,255,.06);--tx:#e8e6e3;--txd:#8a8a8e;--ac:#c9fb00;--acd:rgba(201,251,0,.12);--red:#ff4d6a;--bl:#4d9fff;--or:#ff9f43;--gn:#2ed573;--pu:#a55eea;--rd:16px;--rs:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:var(--sf3);border-radius:3px}
+.app{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
+#uploadScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:85vh;text-align:center}
+#uploadScreen h1{font-family:'Playfair Display',serif;font-size:56px;font-weight:800;letter-spacing:-2px;margin-bottom:8px}
+#uploadScreen h1 span{color:var(--ac)}
+#uploadScreen p{color:var(--txd);font-size:15px;max-width:420px;margin-bottom:36px;line-height:1.6}
+.upload-zone{width:100%;max-width:480px;border:2px dashed var(--sf3);border-radius:var(--rd);padding:48px 32px;cursor:pointer;transition:.3s;position:relative;background:var(--sf)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--ac);background:rgba(201,251,0,.03)}
+.upload-zone svg{margin-bottom:16px}.uz-t{font-size:16px;font-weight:600;margin-bottom:6px}.uz-s{font-size:13px;color:var(--txd)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-hint{margin-top:20px;font-size:12px;color:var(--txd);background:var(--sf);border-radius:8px;padding:12px 18px;max-width:480px;text-align:left;line-height:1.6}
+.upload-hint code{color:var(--ac);font-size:11px}
+#dashboard{display:none}
+.header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--bd)}
+.header h1{font-family:'Playfair Display',serif;font-size:42px;font-weight:800;letter-spacing:-1px;line-height:1}.header h1 span{color:var(--ac)}
+.hr{display:flex;align-items:center;gap:16px}
+.hm{text-align:right;color:var(--txd);font-size:13px}.hm strong{color:var(--tx);font-weight:600}
+.btn-r{background:var(--sf);border:1px solid var(--bd);color:var(--txd);padding:8px 16px;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px;white-space:nowrap}.btn-r:hover{border-color:var(--ac);color:var(--ac)}
+.sr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:36px}
+.sc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);padding:18px 20px;transition:.2s}.sc:hover{border-color:rgba(201,251,0,.2)}
+.sl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--txd);margin-bottom:8px}
+.sv{font-size:28px;font-weight:700;line-height:1}.sv .u{font-size:14px;font-weight:400;color:var(--txd)}
+.tabs{display:flex;gap:4px;margin-bottom:28px;background:var(--sf);border-radius:var(--rs);padding:4px;width:fit-content}
+.tab{padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--txd);border:none;background:0 0;transition:.2s;font-family:inherit}.tab:hover{color:var(--tx)}.tab.active{background:var(--ac);color:#0c0c0e;font-weight:600}
+.section{display:none}.section.active{display:block}
+.filters{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.fsel{background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:10px 16px;border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;min-width:200px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238a8a8e'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}.fsel:focus{outline:0;border-color:var(--ac)}
+.cc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rd);padding:24px;margin-bottom:24px}
+.ct{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}.ct .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.cli{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txd)}.cli .cld{width:10px;height:10px;border-radius:3px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:20px}
+.ecard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rd);padding:22px;cursor:pointer;transition:.25s}.ecard:hover{border-color:rgba(201,251,0,.25);transform:translateY(-2px)}
+.en{font-size:15px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg{font-size:11px;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.es{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.ms{text-align:center}.ms .mv{font-size:18px;font-weight:700}.ms .ml{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.5px}
+.mpills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.pill{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--bd);background:var(--sf);color:var(--txd);transition:.2s}.pill:hover,.pill.active{background:var(--ac);color:#0c0c0e;border-color:var(--ac)}
+.gc{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rd);padding:22px;margin-bottom:10px;transition:.2s}.gc:hover{border-color:rgba(201,251,0,.2)}
+.gh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.gex{font-size:15px;font-weight:600}
+.gbdg{font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:6px;font-weight:600}
+.bw{background:rgba(77,159,255,.15);color:var(--bl)}.br{background:rgba(46,213,115,.15);color:var(--gn)}.bp{background:rgba(165,94,234,.15);color:var(--pu)}
+.ggrid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.gcol{text-align:center}.gcol .gl{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}.gcol .gv{font-size:22px;font-weight:700}
+.garr{font-size:20px;color:var(--ac)}
+.trend-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;margin-left:6px}
+.trend-up{background:rgba(46,213,115,.12);color:var(--gn)}.trend-flat{background:rgba(255,255,255,.06);color:var(--txd)}.trend-down{background:rgba(255,77,106,.12);color:var(--red)}
+.pw{margin-top:14px}.pl{display:flex;justify-content:space-between;font-size:11px;color:var(--txd);margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.pb{height:4px;background:var(--sf3);border-radius:2px;overflow:hidden}.pf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--ac),#a0d900);transition:width .5s}
+.conf-bar{margin-top:8px;font-size:11px;color:var(--txd)}.conf-bar span{font-weight:600}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;backdrop-filter:blur(4px);justify-content:center;align-items:center}.mo.open{display:flex}
+.modal{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rd);width:90%;max-width:720px;max-height:88vh;overflow-y:auto;padding:32px;animation:mi .25s ease}
+@keyframes mi{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.mcl{float:right;background:0 0;border:none;color:var(--txd);font-size:24px;cursor:pointer;padding:4px;transition:.2s}.mcl:hover{color:var(--tx)}
+.modal h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:6px}
+.modal .msub{color:var(--txd);font-size:13px;margin-bottom:20px}
+.m1rm{display:inline-flex;align-items:center;gap:6px;background:var(--acd);color:var(--ac);padding:4px 12px;border-radius:6px;font-size:13px;font-weight:600;margin-left:8px}
+.stbl{width:100%;border-collapse:collapse;margin-top:16px}
+.stbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--txd);padding:10px 12px;border-bottom:1px solid var(--bd)}
+.stbl td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--bd)}.stbl tr:last-child td{border-bottom:none}
+.rday{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rd);padding:20px;margin-bottom:16px;transition:.2s}.rday:hover{border-color:rgba(201,251,0,.2)}
+.rday-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.rday-name{font-size:15px;font-weight:600;border:none;background:transparent;color:var(--tx);font-family:inherit;outline:none;border-bottom:1px dashed rgba(255,255,255,.15);padding:2px 4px;width:180px}.rday-name:focus{border-bottom-color:var(--ac)}
+.rday-del{background:none;border:none;color:var(--txd);cursor:pointer;font-size:20px;padding:2px 8px;border-radius:4px;transition:.2s;line-height:1}.rday-del:hover{color:var(--red);background:rgba(255,77,106,.1)}
+.mv-btn:not(:disabled):hover{color:var(--ac)!important}
+.gc.drag-over{border-color:var(--ac);box-shadow:0 0 12px rgba(201,251,0,.15)}
+.gc.dragging{opacity:.4}
+.rday-groups{display:flex;flex-wrap:wrap;gap:8px}.rgchk{display:none}.rglbl{display:inline-flex;align-items:center;padding:7px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--sf2);font-size:12px;font-weight:500;cursor:pointer;transition:.2s;color:var(--txd);user-select:none}.rglbl:hover{border-color:rgba(201,251,0,.3);color:var(--tx)}.rgchk:checked+.rglbl{background:var(--acd);border-color:var(--ac);color:var(--ac)}
+.btn-add-day{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;border:1px dashed var(--bd);background:transparent;color:var(--txd);font-size:13px;font-family:inherit;cursor:pointer;transition:.2s;margin-top:4px}.btn-add-day:hover{border-color:var(--ac);color:var(--ac)}
+.routine-hint{font-size:12px;color:var(--txd);margin-bottom:20px;padding:12px 16px;background:var(--sf);border-radius:8px;border:1px solid var(--bd)}
+@media(max-width:640px){
+#uploadScreen h1{font-size:36px}
+.header h1{font-size:28px}
+.header{flex-direction:column;align-items:flex-start;gap:12px}
+.hr{width:100%;justify-content:space-between;flex-wrap:wrap}
+.app{padding:12px 10px 80px}
+.sr{grid-template-columns:repeat(2,1fr);gap:8px}
+.sc{padding:12px 14px}
+.sv{font-size:22px}
+.egrid{grid-template-columns:1fr}
+.tabs{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{flex:1;text-align:center;padding:10px 8px;font-size:12px;white-space:nowrap}
+.ggrid{grid-template-columns:1fr auto 1fr;gap:6px}
+.gcol .gv{font-size:18px}
+.modal{padding:16px;width:96%;max-height:92vh}
+.modal h2{font-size:20px}
+.gc{padding:14px;margin-bottom:8px}
+.gh{gap:6px;flex-wrap:wrap}
+.gex{font-size:13px}
+.filters{gap:8px;flex-wrap:wrap}
+.fsel{min-width:120px;font-size:12px;padding:8px 12px}
+.cc{padding:16px}
+.ecard{padding:16px}
+.en{font-size:13px}
+.es{grid-template-columns:1fr 1fr;gap:6px}
+.ms .mv{font-size:15px}
+.mv-btn{font-size:18px!important;padding:4px 8px!important}
+.gbdg{font-size:10px!important;padding:3px 8px!important}
+.stbl td,.stbl th{padding:8px 10px;font-size:12px}
+.rday{padding:14px}
+.rday-name{width:140px;font-size:14px}
+.rday-groups{gap:6px}
+.rglbl{padding:6px 10px;font-size:11px}
+.btn-add-day{padding:8px 14px;font-size:12px}
+[draggable="true"]{-webkit-user-drag:none;user-select:auto}
+.seance-body{gap:12px!important}
+.seance-body>div:last-child{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#sec-prog>div:first-child{gap:10px!important;padding:10px 12px!important}
+#sec-prog>div:first-child label{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="uploadScreen">
+    <h1>Forge<span>.</span></h1>
+    <p>Charge ton fichier CSV d'entraînement pour visualiser ta progression et recevoir des objectifs intelligents basés sur ta tendance réelle.</p>
+    <div class="upload-zone" id="uploadZone">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#c9fb00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="uz-t">Glisse ton fichier ici</div>
+      <div class="uz-s">ou clique pour sélectionner un .csv</div>
+      <input type="file" id="fileInput" accept=".csv">
+    </div>
+    <div class="upload-hint"><strong>Colonnes attendues :</strong><br><code>Date</code>, <code>Nom de l'entraînement</code>, <code>Exercice</code>, <code>Série</code>, <code>Réps</code>, <code>Poids</code>, <code>Unité</code><br>Compatible avec les exports <strong>Hevy</strong>, <strong>Strong</strong>, <strong>FitNotes</strong>.</div>
+  </div>
+
+  <div id="dashboard">
+    <div class="header">
+      <div><h1>Forge<span>.</span></h1></div>
+      <div class="hr">
+        <div class="hm" id="headerMeta"></div>
+        <button class="btn-r" onclick="exportConfig()">&#8659; Config</button>
+        <button class="btn-r" onclick="document.getElementById('cfgInput').click()">&#8657; Config</button>
+        <input type="file" id="cfgInput" accept=".json" style="display:none">
+        <button class="btn-r" id="btnReload"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Nouveau CSV</button>
+      </div>
+    </div>
+    <div class="sr" id="statsRow"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="exercises">Exercices</button>
+      <button class="tab" data-tab="muscles">Groupes musculaires</button>
+      <button class="tab" data-tab="goals">Objectifs</button>
+      <button class="tab" data-tab="prog">Configuration</button>
+      <button class="tab" data-tab="routine">Routine</button>
+      <button class="tab" data-tab="seance">Séance</button>
+    </div>
+    <div class="section active" id="sec-exercises">
+      <div class="filters">
+        <select class="fsel" id="filterMuscle"><option value="all">Tous les groupes</option></select>
+        <select class="fsel" id="filterSort"><option value="name">Tri par nom</option><option value="weight">Meilleure charge</option><option value="1rm">Meilleur 1RM théorique</option><option value="volume">Volume total</option><option value="sessions" selected>Nombre de séances</option><option value="recent">Plus récent</option></select>
+      </div>
+      <div class="egrid" id="exerciseGrid"></div>
+    </div>
+    <div class="section" id="sec-muscles">
+      <div class="mpills" id="musclePills"></div>
+      <div class="cc"><div class="ct"><span class="dot" style="background:var(--ac)"></span> Volume par groupe</div><canvas id="muscleVolumeChart" height="300"></canvas></div>
+      <div class="cc"><div class="ct"><span class="dot" style="background:var(--bl)"></span> Volume & 1RM par séance</div><canvas id="muscleSessionChart" height="260"></canvas></div>
+    </div>
+    <div class="section" id="sec-goals">
+      <div class="filters" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <select class="fsel" id="goalFilter"><option value="all">Tous les exercices</option></select>
+        <button onclick="exportGoals()" style="background:var(--sf2);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;white-space:nowrap">&#128231; Exporter</button>
+      </div>
+      <div id="goalsContainer"></div>
+    </div>
+    <div class="section" id="sec-prog">
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;padding:12px 16px;background:var(--sf2);border-radius:10px;font-size:12px">
+        <span style="font-weight:600;color:var(--tx)">Paramètres globaux</span>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--txd)">Écart charge
+          <input type="number" id="pgJump" min="-20" max="20" step="1" style="width:52px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:3px 6px;font-size:12px;text-align:center"> pas
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--txd)">Surcharge 1RM
+          <input type="number" id="pgOverload" min="-50" max="30" step="0.5" style="width:52px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:3px 6px;font-size:12px;text-align:center">%
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--txd)">Formule 1RM
+          <select id="pgFormula" style="background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:3px 6px;font-size:12px">
+            <option value="wathan">Wathan</option>
+            <option value="brzycki">Brzycki</option>
+            <option value="epley">Epley</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--txd)">Plage
+          <select id="pgRange" style="background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:3px 6px;font-size:12px">
+            <option value="force">Force (1-5)</option>
+            <option value="hypertrophie">Hypertrophie (6-15)</option>
+            <option value="endurance">Endurance (16+)</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--txd)">Fatigue k
+          <input type="number" id="pgFatigue" min="0.90" max="1.00" step="0.005" style="width:56px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:3px 6px;font-size:12px;text-align:center">
+        </label>
+        <button onclick="resetProgConfig()" style="background:var(--sf3);border:1px solid var(--bd);color:var(--txd);border-radius:6px;padding:5px 12px;font-size:11px;cursor:pointer" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--txd)'">↺ Réinitialiser tout</button>
+        <span style="margin-left:auto;color:var(--txd);font-size:11px">☐ = global &nbsp;·&nbsp; ☑ = spécifique</span>
+      </div>
+      <div id="progContainer"></div>
+    </div>
+    <div class="section" id="sec-routine">
+      <p class="routine-hint">Définis ta routine hebdomadaire : pour chaque jour d'entraînement, sélectionne les groupes musculaires travaillés. Ces jours apparaîtront ensuite comme filtres dans les onglets Exercices et Objectifs.</p>
+      <div id="routineContainer"></div>
+      <button class="btn-add-day" onclick="addRoutineDay()">+ Ajouter un jour</button>
+    </div>
+    <div class="section" id="sec-seance"></div>
+  </div>
+</div>
+
+<div class="mo" id="modalOverlay">
+  <div class="modal">
+    <button class="mcl" id="modalClose">&times;</button>
+    <h2 id="modalTitle"></h2>
+    <div class="msub" id="modalSubtitle"></div>
+    <div class="cc" style="margin-bottom:20px">
+      <div class="ct"><span class="dot" style="background:var(--ac)"></span> Charge max & 1RM théorique</div>
+      <canvas id="modalChart" height="240"></canvas>
+      <div class="cleg"><div class="cli"><div class="cld" style="background:var(--ac)"></div> Charge max</div><div class="cli"><div class="cld" style="background:var(--pu)"></div> 1RM théorique (Epley)</div><div class="cli"><div class="cld" style="background:var(--or);border-radius:50%"></div> Objectif</div></div>
+    </div>
+    <div class="cc">
+      <div class="ct"><span class="dot" style="background:var(--bl)"></span> Volume par séance</div>
+      <canvas id="modalVolumeChart" height="200"></canvas>
+    </div>
+    <h3 style="font-size:14px;margin:20px 0 8px;color:var(--txd)">Historique détaillé</h3>
+    <table class="stbl"><thead><tr><th>Date</th><th>Série</th><th>Réps</th><th>Poids</th><th>Volume</th><th>1RM est.</th></tr></thead><tbody id="modalTableBody"></tbody></table>
+    <div class="cc" style="margin-top:24px">
+      <div class="ct" id="modalRMTitle"><span class="dot" style="background:var(--or)"></span> Charges équivalentes <span style="font-size:11px;font-weight:400;color:var(--txd);margin-left:6px">basé sur le 1RM record</span></div>
+      <canvas id="modalRMChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CORE UTILS
+// ══════════════════════════════════════════
+// Formule 1RM sélectionnable : 'wathan', 'brzycki', 'epley'
+let rmFormula = localStorage.getItem('ft-rm-formula') || 'wathan';
+// Plage de travail : force {1-5, equiv 1-12}, hypertrophie {6-15, equiv 6-17}, endurance {16-25, equiv 10-22}
+let repRange = localStorage.getItem('ft-rep-range') || 'hypertrophie';
+let fatigueFactor = parseFloat(localStorage.getItem('ft-fatigue-factor') || '0.95');
+const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+function getRepRange() {
+  if (repRange === 'force') return { min: 1, max: 5, eqFrom: 1, eqTo: 12 };
+  if (repRange === 'endurance') return { min: 16, max: 25, eqFrom: 10, eqTo: 22 };
+  return { min: 6, max: 15, eqFrom: 6, eqTo: 17 }; // hypertrophie
+}
+function calc1RM(w, r) {
+  if (r <= 0 || w <= 0) return 0;
+  if (r === 1) return w;
+  if (rmFormula === 'wathan')  return Math.round(100 * w / (48.8 + 53.8 * Math.exp(-0.075 * r)) * 10) / 10;
+  if (rmFormula === 'brzycki') return Math.round(w * 36 / (37 - r) * 10) / 10;
+  return Math.round(w * (1 + r / 30) * 10) / 10; // epley
+}
+function calcWeight(rm1, r) {
+  if (rm1 <= 0) return 0;
+  if (r <= 0 || r === 1) return rm1;
+  if (rmFormula === 'wathan')  return rm1 * (48.8 + 53.8 * Math.exp(-0.075 * r)) / 100;
+  if (rmFormula === 'brzycki') return rm1 * (37 - r) / 36;
+  return rm1 / (1 + r / 30); // epley
+}
+// Alias rétrocompatible
+function e1rm(w, r) { return calc1RM(w, r); }
+
+// Linear regression: returns {slope, intercept, r2}
+function linReg(ys){
+  const n=ys.length;if(n<2)return{slope:0,intercept:ys[0]||0,r2:0};
+  let sx=0,sy=0,sxy=0,sxx=0,syy=0;
+  for(let i=0;i<n;i++){sx+=i;sy+=ys[i];sxy+=i*ys[i];sxx+=i*i;syy+=ys[i]*ys[i]}
+  const denom=n*sxx-sx*sx;if(denom===0)return{slope:0,intercept:sy/n,r2:0};
+  const slope=(n*sxy-sx*sy)/denom;
+  const intercept=(sy-slope*sx)/n;
+  const ssRes=ys.reduce((s,y,i)=>s+Math.pow(y-(intercept+slope*i),2),0);
+  const mean=sy/n;
+  const ssTot=ys.reduce((s,y)=>s+Math.pow(y-mean,2),0);
+  const r2=ssTot>0?1-ssRes/ssTot:0;
+  return{slope,intercept,r2:Math.max(0,r2)};
+}
+
+// Smart projection: predict next value from regression + constraints
+function projectNext(values, minVal, maxGainPct, fallbackPct){
+  if(values.length===0) return minVal;
+  const last=values[values.length-1];
+  if(values.length===1) return Math.round((last*(1+fallbackPct))*100)/100;
+  const reg=linReg(values);
+  let predicted=reg.intercept+reg.slope*values.length;
+  // Confidence-weighted blend: high R² → trust regression, low → conservative
+  const confidence=Math.max(0,Math.min(1,reg.r2));
+  const conservative=last*(1+fallbackPct);
+  predicted=predicted*confidence+conservative*(1-confidence);
+  // Clamp: never decrease below last, never jump more than maxGainPct
+  predicted=Math.max(predicted, last);
+  predicted=Math.min(predicted, last*(1+maxGainPct));
+  // Floor to reasonable minimum
+  predicted=Math.max(predicted, minVal);
+  return Math.round(predicted*10)/10;
+}
+
+// Round to nearest gym-friendly increment
+function gymRound(val, base){
+  if(base<=20) return Math.round(val*4)/4; // 0.25 steps
+  if(base<=50) return Math.round(val/2.5)*2.5;
+  return Math.round(val/5)*5;
+}
+function gymRoundProgressive(val, base, exerciseName){
+  if(base<=20) return Math.round(val*4)/4; // 0.25 steps
+  if(base<=50) return Math.round(val/2.5)*2.5;
+  const rounded=Math.round(val/5)*5;
+  // Determine equipment type and increment
+  const n=(exerciseName||'').toLowerCase();
+  const isConvergente = /convergente/.test(n);
+  const isTechno = /technogym|smith/.test(n);
+  const isPulley = /poulie|tirage|rowing|traction/.test(n);
+  const isMachine = /machine/.test(n);
+  const isDumbbell = /haltère/.test(n);
+  const increment = isConvergente ? 1.25 : (isMachine ? 5 : ((isTechno || isPulley) ? 1.25 : (isDumbbell ? 2 : 5)));
+  const minProgress = base + increment;
+  return Math.max(rounded, minProgress);
+}
+function gymRoundReps(val){ return Math.max(1, Math.round(val)); }
+
+function gymIncrement(exerciseName){
+  const n=(exerciseName||'').toLowerCase();
+  const isConvergente = /convergente/.test(n); // poids libres sur guide → 1.25 même avec "machine"
+  const isTechno = /technogym|smith/.test(n);  // câble/guide → 1.25 seulement sans "machine"
+  const isPulley = /poulie|tirage|rowing|traction/.test(n);
+  const isMachine = /machine/.test(n);
+  const isDumbbell = /haltère/.test(n);
+  const isPeckDeck = /oiseau|peck.?deck|pec.?deck/.test(n);
+  if(isPeckDeck) return 7;
+  if(isConvergente) return 1.25;
+  if(isMachine) return 5;
+  if(isTechno || isPulley) return 1.25;
+  return isDumbbell ? 2 : 5;
+}
+function gymOffset(exerciseName){
+  const n=(exerciseName||'').toLowerCase();
+  if(/oiseau|peck.?deck|pec.?deck/.test(n)) return 5;
+  return 0;
+}
+// Plafond de répétitions selon le type d'équipement :
+// machine guidée (charge fixe, amplitude contrainte) → 12 reps max
+// poulie / haltère / barre libre → 17 reps max (hypertrophie étendue)
+function gymMaxReps(exerciseName){
+  const n=(exerciseName||'').toLowerCase();
+  const isMachine = /machine|technogym|convergente|smith/.test(n);
+  return isMachine ? 12 : 17;
+}
+
+function ceilToStep(val, step, offset=0){
+  if(step<=0) return val;
+  return Math.ceil((val-offset)/step)*step+offset;
+}
+
+function floorToStep(val, step, offset=0){
+  if(step<=0) return val;
+  return Math.floor((val-offset)/step)*step+offset;
+}
+
+function roundToStep(val, step, offset=0){
+  if(step<=0) return val;
+  return Math.round((val-offset)/step)*step+offset;
+}
+
+// Muscle group detection
+const MK={'Pectoraux':['pec','développé couché','bench','chest','écarté','fly','pectoral','technogym','vis-à-vis'],'Dos':['traction','tirage','rowing','row','pull','lat','dorsa','vertical à un bras'],'Biceps':['curl','bicep','bayesian','araignée','spider','preacher','marteau'],'Triceps':['tricep','extension des triceps','dips','pushdown','skull'],'Épaules':['épaule','shoulder','élévation latérale','lateral raise','oiseau','press militaire','face pull','développé épaule'],'Jambes':['squat','presse','leg','jambe','cuisse','mollet','calf','fessier','glute','abduction','adduction','hack','lunge','fente'],'Abdos':['abdo','crunch','plank','gainage']};
+function dg(n){const l=n.toLowerCase();if(/^oiseau/.test(l))return 'Épaules';if(/^extensions?$/.test(l.trim()))return 'Jambes';if(/développé.*(incliné|couché|à la machine conv)/.test(l)&&!/épaule/.test(l))return 'Pectoraux';for(const[g,ks]of Object.entries(MK))for(const k of ks)if(l.includes(k))return g;return 'Autre'}
+
+let allData=[],CI={};
+Chart.defaults.color='#8a8a8e';Chart.defaults.borderColor='rgba(255,255,255,0.06)';Chart.defaults.font.family="'DM Sans',sans-serif";Chart.defaults.font.size=11;
+function dc(k){if(CI[k]){CI[k].destroy();delete CI[k]}}
+
+// CSV parse
+function parseCSV(text){
+  const r=Papa.parse(text,{header:true,skipEmptyLines:true});const F=r.meta.fields;
+  const fc=cs=>F.find(f=>cs.some(c=>f.toLowerCase().includes(c.toLowerCase())));
+  const cD=fc(['date'])||F[0],cW=fc(["nom de l'entraînement",'workout'])||F[1],cE=fc(['exercice','exercise'])||F[4],cS=fc(['série','set'])||F[5],cR=fc(['réps','reps','répétitions'])||F[6],cP=fc(['poids','weight'])||F[7],cU=fc(['unité','unit'])||F[8];
+  return r.data.map(row=>{
+    const w=parseFloat((row[cP]||'0').replace(',','.'))||0;const reps=parseInt(row[cR])||0;const ex=(row[cE]||'').trim();if(!ex)return null;
+    return{date:(row[cD]||'').trim(),workout:(row[cW]||'').trim(),exercise:ex,set:parseInt(row[cS])||1,reps,weight:w,unit:(row[cU]||'kg').trim(),volume:reps*w,est1RM:e1rm(w,reps)};
+  }).filter(Boolean);
+}
+
+// Build summaries
+function bsum(data){
+  const m={};
+  for(const r of data){
+    if(!m[r.exercise])m[r.exercise]={name:r.exercise,group:dg(r.exercise),sessions:{},mxW:0,mx1:0,tVol:0,tSets:0,tReps:0,last:r.date};
+    const e=m[r.exercise];if(!e.sessions[r.date])e.sessions[r.date]=[];e.sessions[r.date].push(r);
+    if(r.weight>e.mxW)e.mxW=r.weight;if(r.est1RM>e.mx1)e.mx1=r.est1RM;
+    e.tVol+=r.volume;e.tSets++;e.tReps+=r.reps;if(r.date>e.last)e.last=r.date;
+  }
+  return Object.values(m);
+}
+
+// ══════════════════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════════════════
+function renderHeader(d){
+  const dt=[...new Set(d.map(r=>r.date))].sort(),ex=[...new Set(d.map(r=>r.exercise))];
+  document.getElementById('headerMeta').innerHTML=`<div><strong>${dt.length}</strong> séances · <strong>${ex.length}</strong> exercices</div><div>${dt[0]} → ${dt[dt.length-1]}</div>`;
+}
+
+function renderStats(d){
+  const tv=d.reduce((s,r)=>s+r.volume,0),tr=d.reduce((s,r)=>s+r.reps,0),mw=Math.max(...d.map(r=>r.weight)),m1=Math.max(...d.map(r=>r.est1RM)),ss=[...new Set(d.map(r=>r.date))].length;
+  document.getElementById('statsRow').innerHTML=`
+    <div class="sc"><div class="sl">Volume total</div><div class="sv">${(tv/1000).toFixed(1)} <span class="u">t</span></div></div>
+    <div class="sc"><div class="sl">Séries</div><div class="sv">${d.length}</div></div>
+    <div class="sc"><div class="sl">Réps</div><div class="sv">${tr.toLocaleString('fr')}</div></div>
+    <div class="sc"><div class="sl">Charge max</div><div class="sv">${mw} <span class="u">kg</span></div></div>
+    <div class="sc"><div class="sl">1RM théo. max</div><div class="sv" style="color:var(--pu)">${m1} <span class="u">kg</span></div></div>
+    <div class="sc"><div class="sl">Séances</div><div class="sv">${ss}</div></div>`;
+}
+
+/* ✅ MODIFICATION ICI : ajout du nombre de séances */
+function renderGrid(sums,fG,srt){
+  let f;
+  if(fG==='all'){f=[...sums]}
+  else if(fG.startsWith('routine:')){const day=routine.find(d=>d.id===+fG.split(':')[1]);f=day?sums.filter(e=>day.exercises.includes(e.name)):[...sums]}
+  else{f=sums.filter(e=>e.group===fG)}
+  if(srt==='weight')f.sort((a,b)=>b.mxW-a.mxW);else if(srt==='1rm')f.sort((a,b)=>b.mx1-a.mx1);
+  else if(srt==='volume')f.sort((a,b)=>b.tVol-a.tVol);else if(srt==='sessions')f.sort((a,b)=>Object.keys(b.sessions).length-Object.keys(a.sessions).length);
+  else if(srt==='recent')f.sort((a,b)=>b.last.localeCompare(a.last));
+  else f.sort((a,b)=>a.name.localeCompare(b.name));
+  const g=document.getElementById('exerciseGrid');
+
+  g.innerHTML=f.map(e=>`
+    <div class="ecard" data-ex="${e.name}">
+      <div class="en">${e.name}</div>
+      <div class="eg">${e.group}</div>
+
+      <div class="es">
+        <div class="ms">
+          <div class="mv">${e.mxW}<span class="u" style="font-size:11px;color:var(--txd)">kg</span></div>
+          <div class="ml">Max</div>
+        </div>
+
+        <div class="ms">
+          <div class="mv" style="color:var(--pu)">${e.mx1}<span class="u" style="font-size:11px;color:var(--pu)">kg</span></div>
+          <div class="ml">1RM théo.</div>
+        </div>
+
+        <div class="ms">
+          <div class="mv">${(e.tVol/1000).toFixed(1)}<span class="u" style="font-size:11px;color:var(--txd)">t</span></div>
+          <div class="ml">Volume</div>
+        </div>
+
+        <div class="ms">
+          <div class="mv">${Object.keys(e.sessions).length}</div>
+          <div class="ml">Séances</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  g.querySelectorAll('.ecard').forEach(c=>c.addEventListener('click',()=>openModal(c.dataset.ex)));
+}
+
+// ═══ MODAL ═══
+function openModal(name){
+  const s=bsum(allData).find(e=>e.name===name);if(!s)return;
+  document.getElementById('modalTitle').textContent=name;
+  document.getElementById('modalSubtitle').innerHTML=`${s.group} · ${Object.keys(s.sessions).length} séances · Max ${s.mxW}kg <span class="m1rm">1RM théo. ${s.mx1}kg</span>`;
+  const dates=Object.keys(s.sessions).sort();
+  const lbl=dates.map(d=>{const p=d.split('-');return p[2]+'/'+p[1]});
+  const mW=[],m1=[],vl=[],avgReps=[];
+  for(const d of dates){const ss=s.sessions[d];const mxW=Math.max(...ss.map(r=>r.weight));mW.push(mxW);m1.push(Math.max(...ss.map(r=>r.est1RM)));vl.push(ss.reduce((a,r)=>a+r.volume,0));const heavy=ss.filter(r=>r.weight===mxW);avgReps.push(Math.floor(heavy.reduce((a,r)=>a+r.reps,0)/heavy.length));}
+
+  // Point objectif
+  const goal=genGoals(allData).find(g=>g.exercise===name);
+  const n=mW.length;
+  const lblExt=goal?[...lbl,'Objectif']:lbl;
+  const mWExt=goal?[...mW,goal.gW]:mW;
+  const m1Ext=goal?[...m1,goal.g1]:m1;
+  const ptRW=[...Array(n).fill(5),9],ptBgW=[...Array(n).fill('#c9fb00'),'#ff9f43'];
+  const ptR1=[...Array(n).fill(5),9],ptBg1=[...Array(n).fill('#a55eea'),'#ff9f43'];
+  const avgRepsExt=goal?[...avgReps,goal.gR]:avgReps;
+
+  dc('mc');CI['mc']=new Chart(document.getElementById('modalChart'),{type:'line',data:{labels:lblExt,datasets:[
+    {label:'Charge max',data:mWExt,borderColor:'#c9fb00',backgroundColor:'rgba(201,251,0,.06)',borderWidth:2.5,pointRadius:goal?ptRW:5,pointBackgroundColor:goal?ptBgW:'#c9fb00',tension:.3,fill:true,order:2,segment:{borderDash:ctx=>ctx.p0DataIndex===n-1?[6,3]:undefined}},
+    {label:'1RM théorique',data:m1Ext,borderColor:'#a55eea',backgroundColor:'rgba(165,94,234,.06)',borderWidth:2,pointRadius:goal?ptR1:5,pointBackgroundColor:goal?ptBg1:'#a55eea',tension:.3,fill:true,order:1,segment:{borderDash:ctx=>ctx.p0DataIndex===n-1?[6,3]:undefined}}
+  ]},options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y!==null?c.dataset.label+': '+c.parsed.y+'kg':null,footer:items=>{const i=items[0].dataIndex;return avgRepsExt[i]!=null?avgRepsExt[i]+' rép'+(avgRepsExt[i]>1?'s':''):''}}}},scales:{y:{beginAtZero:false,grid:{color:'rgba(255,255,255,.04)'}},x:{grid:{display:false}}}}});
+  dc('mvol');CI['mvol']=new Chart(document.getElementById('modalVolumeChart'),{type:'bar',data:{labels:lbl,datasets:[{data:vl,backgroundColor:'rgba(77,159,255,.5)',borderColor:'#4d9fff',borderWidth:1,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.04)'}},x:{grid:{display:false}}}}});
+
+  // Courbe force-reps : charge max théorique basée sur le 1RM record
+  const rm1=s.mx1;
+  const rmRng=getRepRange();
+  const repsLabels=Array.from({length:rmRng.eqTo},(_,i)=>i+1+'');
+  const rmWeights=Array.from({length:rmRng.eqTo},(_,i)=>Math.round(calcWeight(rm1,i+1)*10)/10);
+  // Couleur : zone de travail selon la plage sélectionnée
+  const rmColors=rmWeights.map((_,i)=>{
+    if(goal&&(i+1)===goal.gR)return'rgba(201,251,0,.9)'; // vert = rep objectif
+    return(i+1)>=rmRng.min&&(i+1)<=rmRng.max?'rgba(255,159,67,.6)':'rgba(77,159,255,.6)';
+  });
+  const rmBorders=rmWeights.map((_,i)=>{
+    if(goal&&(i+1)===goal.gR)return'#c9fb00';
+    return(i+1)>=rmRng.min&&(i+1)<=rmRng.max?'#ff9f43':'#4d9fff';
+  });
+  dc('mrm');CI['mrm']=new Chart(document.getElementById('modalRMChart'),{type:'bar',data:{labels:repsLabels,datasets:[{data:rmWeights,backgroundColor:rmColors,borderColor:rmBorders,borderWidth:1.5,borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{title:ctx=>'× '+ctx[0].label+' rép'+(ctx[0].label==='1'?'':'s'),label:ctx=>ctx.parsed.y+'kg'+(goal&&(+ctx.label)===goal.gR?' ← objectif':'')}}}  ,scales:{x:{title:{display:true,text:'Répétitions',color:'var(--txd)',font:{size:11}},grid:{display:false}},y:{beginAtZero:false,grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>v+'kg'}}}}});
+  const tb=document.getElementById('modalTableBody');tb.innerHTML='';
+  for(const d of dates.reverse())for(const r of s.sessions[d]){const tr=document.createElement('tr');tr.innerHTML=`<td>${d}</td><td>S${r.set}</td><td>${r.reps}</td><td>${r.weight}kg</td><td>${Math.round(r.volume)}kg</td><td style="color:var(--pu);font-weight:600">${Math.round(r.est1RM*10)/10}kg</td>`;tb.appendChild(tr)}
+  document.getElementById('modalOverlay').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click',()=>document.getElementById('modalOverlay').classList.remove('open'));
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open')});
+
+// ═══ MUSCLE GROUPS ═══
+function renderMuscles(data){
+  const grp={};
+  for(const r of data){const g=dg(r.exercise);if(!grp[g])grp[g]={vol:0,sess:{},sets:0};grp[g].vol+=r.volume;grp[g].sets+=1;if(!grp[g].sess[r.date])grp[g].sess[r.date]={vol:0,sets:0};grp[g].sess[r.date].vol+=r.volume;grp[g].sess[r.date].sets+=1}
+  const gn=Object.keys(grp).sort();
+  const pc=document.getElementById('musclePills');
+  pc.innerHTML=gn.map((g,i)=>`<div class="pill ${i===0?'active':''}" data-g="${g}">${g} <span style="opacity:.5;font-size:10px">${Math.round(grp[g].vol/1000)}t</span></div>`).join('');
+  const cols=['#c9fb00','#4d9fff','#ff4d6a','#ff9f43','#2ed573','#a55eea','#45aaf2'];
+  dc('mVC');CI['mVC']=new Chart(document.getElementById('muscleVolumeChart'),{type:'bar',data:{labels:gn,datasets:[{data:gn.map(g=>Math.round(grp[g].vol)),backgroundColor:gn.map((_,i)=>cols[i%cols.length]+'80'),borderColor:gn.map((_,i)=>cols[i%cols.length]),borderWidth:1,borderRadius:8}]},options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'}},y:{grid:{display:false}}}}});
+  
+  function groupByWeek(sessions){
+    const weeks={};
+    for(const[date, data]of Object.entries(sessions)){
+      const d=new Date(date);
+      const year=d.getFullYear();
+      
+      // ISO 8601 week number calculation
+      const d_copy = new Date(d.valueOf());
+      d_copy.setHours(0, 0, 0, 0);
+      // Thursday in current week decides the year
+      d_copy.setDate(d_copy.getDate() + 3 - (d_copy.getDay() + 6) % 7);
+      // January 4 is always in week 1
+      const week1 = new Date(d_copy.getFullYear(), 0, 4);
+      // Adjust to Thursday in week 1 and count number of weeks from date to week1
+      const weekNum = 1 + Math.round(((d_copy.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+
+      const weekKey=`${year}-W${weekNum.toString().padStart(2,'0')}`;
+      if(!weeks[weekKey])weeks[weekKey]={vol:0,sets:0};
+      weeks[weekKey].vol+=data.vol;
+      weeks[weekKey].sets+=data.sets;
+    }
+    return weeks;
+  }
+  
+  function rSC(gName){
+    const g=grp[gName];if(!g)return;
+    const weeks=groupByWeek(g.sess);
+    const weekKeys=Object.keys(weeks).sort();
+    const lb=weekKeys.map(w=>{const[y,wk]=w.split('-W');return `${wk}-${y.slice(2)}`});
+    dc('mSC');CI['mSC']=new Chart(document.getElementById('muscleSessionChart'),{type:'bar',data:{labels:lb,datasets:[
+      {label:'Volume (kg)',data:weekKeys.map(w=>Math.round(weeks[w].vol)),backgroundColor:'rgba(77,159,255,.5)',borderColor:'#4d9fff',borderWidth:1,borderRadius:6,yAxisID:'y'},
+      {label:'Nombre de séries',data:weekKeys.map(w=>weeks[w].sets),backgroundColor:'rgba(46,213,115,.5)',borderColor:'#2ed573',borderWidth:1,borderRadius:6,yAxisID:'y1'}
+    ]},options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',padding:16}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.04)'},title:{display:true,text:'Volume',color:'#4d9fff'}},y1:{position:'right',beginAtZero:true,grid:{display:false},title:{display:true,text:'Séries',color:'#2ed573'}},x:{grid:{display:false}}}}});
+  }
+  rSC(gn[0]);
+  pc.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{pc.querySelectorAll('.pill').forEach(q=>q.classList.remove('active'));p.classList.add('active');rSC(p.dataset.g)}));
+}
+
+// ══════════════════════════════════════════
+// PARAMÈTRES OBJECTIFS
+// ══════════════════════════════════════════
+let param1RMOverload=parseFloat(localStorage.getItem('ft-param-overload')||'5');
+let paramMaxJump=parseFloat(localStorage.getItem('ft-param-maxjump')||'2');
+function saveGoalParams(){
+  localStorage.setItem('ft-param-overload',param1RMOverload);
+  localStorage.setItem('ft-param-maxjump',paramMaxJump);
+}
+
+// ══════════════════════════════════════════
+// SMART GOALS ENGINE
+// ══════════════════════════════════════════
+function genGoals(data, exerciseOrder){
+  // exerciseOrder = ['exA','exB','exC',...] dans l'ordre de la séance
+  // La fatigue est calculée par groupe musculaire (position dans le groupe, pas globale)
+  const sums=bsum(data), goals=[];
+  const progCfg=JSON.parse(localStorage.getItem('ft-prog-config')||'{}');
+  // Construire la position par groupe musculaire
+  const groupCount={}, exGroupPos={};
+  if(exerciseOrder){
+    const sumMap={}; sums.forEach(s=>sumMap[s.name]=s);
+    exerciseOrder.forEach(name=>{
+      const s=sumMap[name]; const grp=s?s.group:dg(name);
+      if(!groupCount[grp])groupCount[grp]=0;
+      exGroupPos[name]=groupCount[grp];
+      groupCount[grp]++;
+    });
+  }
+  for(const ex of sums){
+    const sess=Object.keys(ex.sessions).sort();
+    if(sess.length<1)continue;
+
+    // Build per-session metrics
+    const sessMaxW=[], sessAvgReps=[], sessVol=[], sess1RM=[];
+    const inc = gymIncrement(ex.name);
+    const offset = gymOffset(ex.name);
+    for(const d of sess){
+      const sets=ex.sessions[d];
+      const mw=Math.max(...sets.map(r=>r.weight));
+      sessMaxW.push(mw);
+      const heavySets=sets.filter(r=>r.weight===mw);
+      const ar=Math.floor(heavySets.reduce((s,r)=>s+r.reps,0)/heavySets.length);
+      sessAvgReps.push(ar);
+      sessVol.push(sets.reduce((s,r)=>s+r.volume,0));
+      sess1RM.push(Math.max(...sets.map(r=>r.est1RM)));
+    }
+
+    const lastR=sessAvgReps[sessAvgReps.length-1];
+    const lastV=sessVol[sessVol.length-1];
+    const last1=sess1RM[sess1RM.length-1];
+
+    // ── Projection : meilleur 1RM toutes séances ──
+    const lastMaxW=sessMaxW[sessMaxW.length-1];
+    const exCfg=progCfg[ex.name]||{};
+    const surcharge=(exCfg.specific&&exCfg.surcharge!=null)?exCfg.surcharge:param1RMOverload;
+    const saut=(exCfg.specific&&exCfg.saut!=null)?exCfg.saut:paramMaxJump;
+    const exPos = exerciseOrder ? exGroupPos[ex.name] : undefined;
+    const fatigueCoeff = (exPos != null && fatigueFactor < 1) ? Math.pow(fatigueFactor, exPos) : 1;
+    // 1RM objectif basé sur le max des 3 dernières séances (pas all-time)
+    const last3 = sess1RM.slice(-3);
+    const mx1Last4 = Math.max(...last3);
+    const target1=mx1Last4*(1+surcharge/100)*fatigueCoeff;
+    const maxLoadAllowed=ex.mxW+saut*inc;
+    // Trouver le couple (reps, charge arrondie) qui minimise l'erreur vs target1RM.
+    // Contrainte : 1RM atteint >= ex.mx1 (ne jamais régresser vs le record).
+    // Si maxReps ne suffit pas avec la charge plafonnée, on étend les reps au-delà
+    // jusqu'à trouver un couple valide (relâchement sur les reps, pas sur la charge).
+    const rng=getRepRange();
+    let projW=null,projR=null,proj1=null,bestErr=Infinity;
+    // 1er passage : dans la plage de reps
+    for(let r=rng.min;r<=rng.max;r++){
+      const idealLoad=calcWeight(target1,r);
+      const roundedLoad=roundToStep(Math.min(idealLoad,maxLoadAllowed),inc,offset);
+      const achieved=calc1RM(roundedLoad,r);
+      const err=Math.abs(achieved-target1);
+      if((surcharge<0||fatigueCoeff<1||achieved>=mx1Last4)&&err<bestErr){bestErr=err;projW=roundedLoad;projR=r;proj1=achieved;}
+    }
+    // 2e passage : si pas de solution ou 1RM stagne, étendre les reps au-delà de la plage
+    if(projW===null||(surcharge>0&&proj1!=null&&proj1<=mx1Last4*1.001)){
+      for(let r=rng.max+1;r<=30;r++){
+        const idealLoad=calcWeight(target1,r);
+        const roundedLoad=roundToStep(Math.min(idealLoad,maxLoadAllowed),inc,offset);
+        const achieved=calc1RM(roundedLoad,r);
+        const err=Math.abs(achieved-target1);
+        if((surcharge<0||fatigueCoeff<1||achieved>=mx1Last4)&&err<bestErr){bestErr=err;projW=roundedLoad;projR=r;proj1=achieved;}
+        if(proj1!=null&&proj1>mx1Last4*1.001)break;
+      }
+    }
+
+    // Volume objectif = charge projetée × reps projetées × nb moyen de séries/séance
+    const avgSets=sess.reduce((s,d)=>s+ex.sessions[d].length,0)/sess.length;
+    const projV=Math.round(projW*projR*avgSets);
+
+    goals.push({
+      exercise:ex.name, group:ex.group, lastDate:sess[sess.length-1], nSess:sess.length,
+      cW:lastMaxW, gW:projW,
+      cR:Math.round(lastR), gR:projR, gSets:Math.round(avgSets),
+      cV:Math.round(lastV), gV:projV,
+      c1:last1, g1:proj1,
+      b1:ex.mx1, b1L4:mx1Last4, bW:ex.mxW,
+      prog:ex.mx1>0?Math.min(100,Math.round(last1/ex.mx1*100)):0
+    });
+  }
+  return goals.sort((a,b)=>b.cV-a.cV);
+}
+
+// ══════════════════════════════════════════
+// PROGRESSION PAGE
+// ══════════════════════════════════════════
+function toggleProgSpecific(name,checked){
+  const cfg=JSON.parse(localStorage.getItem('ft-prog-config')||'{}');
+  if(!cfg[name])cfg[name]={};
+  cfg[name].specific=checked;
+  if(checked){
+    if(cfg[name].surcharge==null)cfg[name].surcharge=param1RMOverload;
+    if(cfg[name].saut==null)cfg[name].saut=paramMaxJump;
+  }
+  localStorage.setItem('ft-prog-config',JSON.stringify(cfg));
+  renderProgression(allData);
+  renderGoals(allData,document.getElementById('goalFilter').value);
+}
+function setProgParam(name,key,val){
+  const cfg=JSON.parse(localStorage.getItem('ft-prog-config')||'{}');
+  if(!cfg[name])cfg[name]={specific:true};
+  const parsed=parseFloat(val);cfg[name][key]=isNaN(parsed)?(key==='surcharge'?5:2):parsed;
+  localStorage.setItem('ft-prog-config',JSON.stringify(cfg));
+  renderProgression(allData);
+  renderGoals(allData,document.getElementById('goalFilter').value);
+}
+function resetProgConfig(){
+  localStorage.removeItem('ft-prog-config');
+  renderProgression(allData);
+  renderGoals(allData,document.getElementById('goalFilter').value);
+}
+function renderProgression(data){
+  if(!data||!data.length)return;
+  const sums=bsum(data);
+  const cfg=JSON.parse(localStorage.getItem('ft-prog-config')||'{}');
+  const byGroup={};
+  for(const ex of sums){
+    if(!byGroup[ex.group])byGroup[ex.group]=[];
+    byGroup[ex.group].push({...ex,nSess:Object.keys(ex.sessions).length});
+  }
+  for(const g of Object.values(byGroup))g.sort((a,b)=>b.nSess-a.nSess);
+  const thStyle='padding:7px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--txd);font-weight:500;text-align:left;white-space:nowrap;border-bottom:1px solid var(--bd)';
+  const tdBase='padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;white-space:nowrap';
+  document.getElementById('progContainer').innerHTML=Object.keys(byGroup).sort().map(grp=>{
+    const rows=byGroup[grp].map(ex=>{
+      const exCfg=cfg[ex.name]||{};
+      const specific=!!exCfg.specific;
+      const surcharge=specific&&exCfg.surcharge!=null?exCfg.surcharge:param1RMOverload;
+      const saut=specific&&exCfg.saut!=null?exCfg.saut:paramMaxJump;
+      const inc=gymIncrement(ex.name);
+      const offset=gymOffset(ex.name);
+      const plafond=roundToStep(ex.mxW+saut*inc,inc,offset);
+      const cible=Math.round(ex.mx1*(1+surcharge/100)*10)/10;
+      const sn=ex.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      const cbId='pc-'+ex.name.replace(/[^a-z0-9]/gi,'_');
+      const inpS=specific
+        ?'width:44px;background:var(--sf3);border:1px solid var(--bd);color:var(--tx);border-radius:5px;padding:3px 5px;font-size:11px;text-align:center;font-family:inherit'
+        :'width:44px;background:transparent;border:none;color:var(--txd);font-size:11px;text-align:center;font-family:inherit;pointer-events:none';
+      return`<tr style="transition:.15s" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background=''">
+        <td style="${tdBase};width:32px"><input type="checkbox" id="${cbId}" ${specific?'checked':''} style="cursor:pointer;accent-color:var(--ac);width:14px;height:14px" onchange="toggleProgSpecific('${sn}',this.checked)"></td>
+        <td style="${tdBase};font-size:13px">${ex.name} <span style="font-size:10px;color:var(--txd);margin-left:4px">${ex.nSess}</span></td>
+        <td style="${tdBase};text-align:center"><input type="number" value="${saut}" ${specific?'':'disabled'} min="-20" max="20" step="1" style="${inpS}" onchange="setProgParam('${sn}','saut',this.value)"><span style="font-size:10px;color:var(--txd)"> pas</span></td>
+        <td style="${tdBase};text-align:center"><input type="number" value="${surcharge}" ${specific?'':'disabled'} min="-50" max="30" step="0.5" style="${inpS}" onchange="setProgParam('${sn}','surcharge',this.value)"><span style="font-size:10px;color:var(--txd)">%</span></td>
+        <td style="${tdBase};font-size:13px;font-weight:600">${ex.mxW}<span style="font-size:10px;font-weight:400;color:var(--txd)">kg</span></td>
+        <td style="${tdBase};font-size:13px;color:var(--or)">${plafond}<span style="font-size:10px;color:var(--txd)">kg</span></td>
+        <td style="${tdBase};font-size:13px">${ex.mx1}<span style="font-size:10px;color:var(--txd)">kg</span></td>
+        <td style="${tdBase};font-size:13px;color:var(--ac);font-weight:600">${cible}<span style="font-size:10px;font-weight:400;color:var(--txd)">kg</span></td>
+      </tr>`;
+    }).join('');
+    return`<div style="margin-bottom:28px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rd);overflow:hidden">
+      <div style="padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--ac);font-weight:600;background:var(--sf2);border-bottom:1px solid var(--bd)">${grp}</div>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:var(--sf2)">
+          <th style="${thStyle};width:32px"></th>
+          <th style="${thStyle}">Exercice</th>
+          <th style="${thStyle};text-align:center">Écart</th>
+          <th style="${thStyle};text-align:center">Surch.</th>
+          <th style="${thStyle}">Charge</th>
+          <th style="${thStyle}">Plafond</th>
+          <th style="${thStyle}">1RM act.</th>
+          <th style="${thStyle}">Cible</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+
+let goalOrder = []; // ordre courant des exercices dans Objectifs
+function renderGoals(data,filter){
+  // 1) Premier pass sans fatigue pour obtenir la liste filtrée et triée
+  const goalsRaw=genGoals(data);
+  let fl;
+  if(filter==='all'){fl=goalsRaw}
+  else if(filter.startsWith('routine:')){const day=routine.find(d=>d.id===+filter.split(':')[1]);fl=day?goalsRaw.filter(g=>day.exercises.includes(g.exercise)):goalsRaw}
+  else{fl=goalsRaw.filter(g=>g.group===filter)}
+  const lastOrder=getLastSessionOrder(rawCSVData,fl.map(g=>g.exercise));
+  fl.sort((a,b)=>{
+    const ia=lastOrder.indexOf(a.exercise),ib=lastOrder.indexOf(b.exercise);
+    if(ia===-1&&ib===-1)return b.nSess-a.nSess;if(ia===-1)return 1;if(ib===-1)return -1;return ia-ib;
+  });
+  // Appliquer l'ordre manuel s'il existe pour ce filtre
+  if(goalOrder.length){
+    const manual=new Map(goalOrder.map((name,i)=>[name,i]));
+    fl.sort((a,b)=>{
+      const ia=manual.has(a.exercise)?manual.get(a.exercise):999;
+      const ib=manual.has(b.exercise)?manual.get(b.exercise):999;
+      return ia-ib;
+    });
+  }
+  goalOrder=fl.map(g=>g.exercise);
+  // 2) Recalculer avec fatigue uniquement pour les routines
+  const isRoutine=filter.startsWith('routine:');
+  const goals=genGoals(data, isRoutine ? goalOrder : null);
+  // Remap fl avec les goals recalculés (fatigue appliquée)
+  fl=fl.map(g=>{const fg=goals.find(gg=>gg.exercise===g.exercise);return fg||g;});
+
+  // Calculer la position par groupe pour l'affichage du tag fatigue (routines uniquement)
+  const grpCnt={},grpPosMap={};
+  if(isRoutine) fl.forEach(g=>{if(!grpCnt[g.group])grpCnt[g.group]=0;grpPosMap[g.exercise]=grpCnt[g.group];grpCnt[g.group]++;});
+  document.getElementById('goalsContainer').innerHTML=fl.map((g,gIdx)=>{
+    const grpPos=isRoutine?(grpPosMap[g.exercise]||0):0;
+    const fatiguePerc=(isRoutine&&fatigueFactor<1)?Math.round((1-Math.pow(fatigueFactor,grpPos))*1000)/10:0;
+    const fatigueTag=fatiguePerc>0?`<span style="font-size:10px;color:var(--or);margin-left:6px;opacity:.8">−${fatiguePerc}%</span>`:'';
+    const dW=Math.round((g.gW-g.cW)*100)/100;
+    const dWcls=dW>0?'trend-up':dW<0?'trend-down':'trend-flat';
+    const dWtag=dW>0?`↑ +${dW}kg`:dW<0?`↓ ${dW}kg`:'→ =';
+    const dR=g.gR-g.cR;
+    const dRcls=dR>0?'trend-up':dR<0?'trend-down':'trend-flat';
+    const dRtag=dR>0?`↑ +${dR} réps`:dR<0?`↓ ${dR} réps`:'→ =';
+    const nGoals=fl.length;
+    return `
+    <div class="gc" ${isRoutine&&!isMobile?`draggable="true" data-goal-idx="${gIdx}"
+        ondragstart="onGoalDragStart(event,${gIdx})" ondragover="onExDragOver(event)" ondragenter="onExDragEnter(event,this)" ondragleave="onExDragLeave(event,this)" ondrop="onGoalDrop(event,${gIdx})" ondragend="onGoalDragEnd()"`:''}>
+
+      <div class="gh">
+        <div>
+          <div class="gex"><span style="color:var(--txd);font-weight:500;margin-right:6px;font-size:12px">${gIdx+1}.</span><span style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)" data-ex="${g.exercise.replace(/"/g,'&quot;')}" onclick="openModal(this.dataset.ex)">${g.exercise}</span>${fatigueTag}</div>
+          <div style="font-size:11px;color:var(--txd);margin-top:3px">${g.group} · ${g.lastDate} · Charge max: <span style="color:var(--ac);font-weight:600">${g.bW}kg</span> · <span style="color:var(--txd)">${g.nSess} séance${g.nSess>1?'s':''}</span></div>
+        </div>
+        ${isRoutine?`<div style="display:flex;align-items:center;gap:4px">
+          <div style="display:flex;flex-direction:column;gap:1px">
+            <button onclick="moveGoalExercise(${gIdx},${gIdx-1})" class="mv-btn" ${gIdx===0?'disabled style="background:none;border:none;color:var(--sf3);cursor:default;font-size:14px;padding:1px 5px;line-height:1"':'style="background:none;border:none;color:var(--txd);cursor:pointer;font-size:14px;padding:1px 5px;line-height:1"'}>▲</button>
+            <button onclick="moveGoalExercise(${gIdx},${gIdx+1})" class="mv-btn" ${gIdx===nGoals-1?'disabled style="background:none;border:none;color:var(--sf3);cursor:default;font-size:14px;padding:1px 5px;line-height:1"':'style="background:none;border:none;color:var(--txd);cursor:pointer;font-size:14px;padding:1px 5px;line-height:1"'}>▼</button>
+          </div>
+        </div>`:''}
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+        <div style="flex:1;min-width:180px;background:var(--sf2);border-radius:10px;padding:14px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><span class="gbdg bw">Charge</span><span class="trend-tag ${dWcls}">${dWtag}</span></div>
+          <div class="ggrid"><div class="gcol"><div class="gl">Actuel</div><div class="gv">${g.cW}<span class="u" style="font-size:12px">kg</span></div></div><div class="garr">→</div><div class="gcol"><div class="gl">Objectif</div><div class="gv" style="color:var(--ac)">${g.gW}<span style="font-size:12px">kg</span></div></div></div>
+        </div>
+        <div style="flex:1;min-width:180px;background:var(--sf2);border-radius:10px;padding:14px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><span class="gbdg br">Répétitions</span><span class="trend-tag ${dRcls}">${dRtag}</span></div>
+          <div class="ggrid"><div class="gcol"><div class="gl">Moy.</div><div class="gv">${g.cR}<span class="u" style="font-size:12px"> réps</span></div></div><div class="garr">→</div><div class="gcol"><div class="gl">Objectif</div><div class="gv" style="color:var(--gn)">${g.gR}<span style="font-size:12px"> réps</span></div></div></div>
+        </div>
+        <div style="flex:1;min-width:180px;background:var(--sf2);border-radius:10px;padding:14px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><span class="gbdg bp">1RM théo.</span></div>
+          ${(()=>{
+            const pC=g.b1?Math.round((g.c1/g.b1-1)*1000)/10:0;
+            const pG=g.b1?Math.round((g.g1/g.b1-1)*1000)/10:0;
+            const fmtP=v=>v>0?`<span style="font-size:10px;color:var(--gn);margin-left:4px">+${v}%</span>`:v<0?`<span style="font-size:10px;color:var(--red);margin-left:4px">${v}%</span>`:`<span style="font-size:10px;color:var(--txd);margin-left:4px">0%</span>`;
+            return `<div class="ggrid"><div class="gcol"><div class="gl">Actuel</div><div class="gv">${g.c1}<span class="u" style="font-size:12px">kg</span>${fmtP(pC)}</div></div><div class="garr">→</div><div class="gcol"><div class="gl">Objectif</div><div class="gv" style="color:var(--pu)">${g.g1}<span style="font-size:12px">kg</span>${fmtP(pG)}</div></div></div>`;
+          })()}
+        </div>
+      </div>
+      <div class="pw"><div class="pl"><span style="color:var(--txd)">Volume estimé: <span style="color:var(--tx)">${g.gV}kg</span> <span style="opacity:.5;font-size:10px">(${g.gW}kg × ${g.gR} réps × ${g.gSets} séries)</span></span><span>Record 1RM: ${g.b1}kg</span></div><div class="pb"><div class="pf" style="width:${g.prog}%"></div></div></div>
+    </div>`}).join('');
+}
+let dragGoalIdx=null;
+function moveGoalExercise(from,to){
+  if(to<0||to>=goalOrder.length)return;
+  const [name]=goalOrder.splice(from,1);goalOrder.splice(to,0,name);
+  renderGoals(allData,document.getElementById('goalFilter').value);
+}
+function onGoalDragStart(e,idx){dragGoalIdx=idx;e.dataTransfer.effectAllowed='move';e.currentTarget.classList.add('dragging');}
+function onGoalDrop(e,toIdx){e.preventDefault();if(dragGoalIdx!==null&&dragGoalIdx!==toIdx)moveGoalExercise(dragGoalIdx,toIdx);dragGoalIdx=null;}
+function onGoalDragEnd(){dragGoalIdx=null;document.querySelectorAll('#goalsContainer .gc').forEach(el=>{el.classList.remove('dragging','drag-over');});}
+
+function exportGoals(){
+  const filter=document.getElementById('goalFilter').value;
+  const isRoutine=filter.startsWith('routine:');
+  const goalsRaw=genGoals(allData);
+  let fl;
+  if(filter==='all'){fl=goalsRaw}
+  else if(isRoutine){const day=routine.find(d=>d.id===+filter.split(':')[1]);fl=day?goalsRaw.filter(g=>day.exercises.includes(g.exercise)):goalsRaw}
+  else{fl=goalsRaw.filter(g=>g.group===filter)}
+  const lastOrder=getLastSessionOrder(rawCSVData,fl.map(g=>g.exercise));
+  fl.sort((a,b)=>{
+    const ia=lastOrder.indexOf(a.exercise),ib=lastOrder.indexOf(b.exercise);
+    if(ia===-1&&ib===-1)return b.nSess-a.nSess;if(ia===-1)return 1;if(ib===-1)return -1;return ia-ib;
+  });
+  if(goalOrder.length){
+    const manual=new Map(goalOrder.map((name,i)=>[name,i]));
+    fl.sort((a,b)=>{
+      const ia=manual.has(a.exercise)?manual.get(a.exercise):999;
+      const ib=manual.has(b.exercise)?manual.get(b.exercise):999;
+      return ia-ib;
+    });
+  }
+  // Recalculer avec fatigue si routine
+  if(isRoutine){
+    const order=fl.map(g=>g.exercise);
+    const goals=genGoals(allData,order);
+    fl=fl.map(g=>{const fg=goals.find(gg=>gg.exercise===g.exercise);return fg||g;});
+  }
+  if(!fl.length){alert('Aucun objectif à exporter.');return;}
+  const date=new Date().toLocaleDateString('fr-FR');
+  const filterLabel=document.getElementById('goalFilter').selectedOptions[0].text;
+  const totalVol=fl.reduce((s,g)=>s+g.gV,0);
+  const arrowCell=(cur,goal,unit)=>`<span style="color:#888">${cur}${unit}</span> <span style="color:#aaa">→</span> <strong style="color:#fff">${goal}${unit}</strong>`;
+  const rows=fl.map((g,i)=>`<tr style="background:${i%2===0?'#1a1a2e':'#16213e'}">
+    <td style="padding:10px 14px;border-bottom:1px solid #2a2a3e;white-space:nowrap">${g.exercise}</td>
+    <td style="padding:10px 14px;border-bottom:1px solid #2a2a3e;color:#888;font-size:12px">${g.group}</td>
+    <td style="padding:10px 14px;border-bottom:1px solid #2a2a3e;text-align:center">${arrowCell(g.cW,g.gW,' kg')}</td>
+    <td style="padding:10px 14px;border-bottom:1px solid #2a2a3e;text-align:center">${arrowCell(g.cR,g.gR,' réps')}</td>
+    <td style="padding:10px 14px;border-bottom:1px solid #2a2a3e;text-align:center">${arrowCell(g.c1,g.g1,' kg')}</td>
+    <td style="padding:10px 14px;border-bottom:1px solid #2a2a3e;text-align:right;color:#aaa;font-size:12px">${g.gV} kg</td>
+  </tr>`).join('');
+  // plain-text version for mailto fallback
+  const plain=`OBJECTIFS D'ENTRAÎNEMENT – ${date}\nFiltre : ${filterLabel}\n\n`+
+    fl.map(g=>`${g.exercise} (${g.group})\n  Charge : ${g.cW} kg → ${g.gW} kg\n  Répétitions : ${g.cR} → ${g.gR} réps\n  1RM estimé : ${g.c1} kg → ${g.g1} kg`).join('\n\n')+
+    `\n\nVolume objectif total : ${totalVol} kg\nGénéré par Fitness Tracker`;
+  const subject=encodeURIComponent(`Objectifs entraînement – ${date}`);
+  const mailtoHref=`mailto:?subject=${subject}&body=${encodeURIComponent(plain)}`;
+  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>Objectifs – ${date}</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f1a;color:#e0e0e0;padding:30px}
+h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.sub{font-size:13px;color:#888;margin-bottom:24px}
+.toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.btn-img{background:#4a6cf7;color:#fff}.btn-img:hover{background:#3a5ce7}
+.btn-dl{background:#2a4a2e;color:#7dde7d;border:1px solid #3a6e3a}.btn-dl:hover{background:#3a6a3e}
+.btn-mail{background:#2a2a3e;color:#e0e0e0;border:1px solid #3a3a5e}.btn-mail:hover{background:#3a3a5e}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#capture{background:#0f0f1a;padding:24px;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#2a2a3e}
+th{padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#888;font-weight:600;border-bottom:2px solid #3a3a5e}
+th.r{text-align:center}th.rr{text-align:right}
+.foot{margin-top:16px;display:flex;justify-content:space-between;font-size:12px;color:#666}
+</style></head><body>
+<div class="toolbar">
+  <button class="btn btn-img" id="cpimg">&#128247; Copier l'image</button>
+  <button class="btn btn-dl" id="dlimg">&#8659; Télécharger PNG</button>
+  <button class="btn btn-mail" onclick="window.location.href='${mailtoHref.replace(/'/g,"\\'")}'"">&#128231; Envoyer par email (texte)</button>
+</div>
+<div id="capture">
+  <h2>Objectifs d'entraînement</h2>
+  <div class="sub">${date} &nbsp;·&nbsp; ${filterLabel}</div>
+  <table>
+    <thead><tr>
+      <th>Exercice</th><th>Groupe</th>
+      <th class="r">Charge</th><th class="r">Répétitions</th><th class="r">1RM estimé</th><th class="rr">Volume</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="foot">
+    <span>Volume objectif total : <strong style="color:#e0e0e0">${totalVol} kg</strong></span>
+    <span>Fitness Tracker · ${date}</span>
+  </div>
+</div>
+<script>
+async function getCanvas(){
+  return html2canvas(document.getElementById('capture'),{backgroundColor:'#0f0f1a',scale:2,useCORS:true});
+}
+document.getElementById('cpimg').onclick=async function(){
+  const btn=this;btn.innerHTML='<span class="spin"></span> Génération…';btn.disabled=true;
+  try{
+    const canvas=await getCanvas();
+    canvas.toBlob(async blob=>{
+      try{
+        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+        btn.innerHTML='✓ Image copiée !';
+      }catch(e){btn.innerHTML='⚠ Erreur – utilise Télécharger';}
+      setTimeout(()=>{btn.innerHTML='&#128247; Copier l\\'image';btn.disabled=false;},2500);
+    },'image/png');
+  }catch(e){btn.innerHTML='⚠ Erreur';btn.disabled=false;}
+};
+document.getElementById('dlimg').onclick=async function(){
+  const btn=this;btn.innerHTML='<span class="spin"></span> Génération…';btn.disabled=true;
+  const canvas=await getCanvas();
+  const a=document.createElement('a');
+  a.download='objectifs-${date.replace(/\//g,'-')}.png';
+  a.href=canvas.toDataURL('image/png');
+  a.click();
+  btn.innerHTML='✓ Téléchargé';
+  setTimeout(()=>{btn.innerHTML='&#8659; Télécharger PNG';btn.disabled=false;},2000);
+};
+<\/script>
+</body></html>`;
+  const win=window.open('','_blank','width=1032,height=640');
+  win.document.write(html);win.document.close();
+}
+
+// ═══ ROUTINE ═══
+let routine=JSON.parse(localStorage.getItem('ft-routine')||'[]');
+// Migration : ancien format groups→exercises
+routine.forEach(d=>{if(!d.exercises){d.exercises=d.groups||[];delete d.groups}});
+let rdaySeq=routine.length?Math.max(...routine.map(d=>d.id))+1:1;
+function saveRoutine(){localStorage.setItem('ft-routine',JSON.stringify(routine))}
+function renderRoutine(){
+  const sums=allData.length?bsum(allData):[];
+  const byGroup={};
+  sums.forEach(e=>{if(!byGroup[e.group])byGroup[e.group]=[];byGroup[e.group].push(e.name)});
+  const hasData=sums.length>0;
+  document.getElementById('routineContainer').innerHTML=routine.map(day=>`
+    <div class="rday">
+      <div class="rday-hd">
+        <input class="rday-name" type="text" value="${day.name.replace(/"/g,'&quot;')}" onchange="routine.find(d=>d.id===${day.id}).name=this.value;saveRoutine();if(allData.length)populateFilters(bsum(allData))">
+        <span style="font-size:11px;color:var(--txd)">${day.exercises.length} exercice${day.exercises.length!==1?'s':''}</span>
+        <button class="rday-del" onclick="removeRoutineDay(${day.id})">×</button>
+      </div>
+      ${hasData?Object.entries(byGroup).map(([grp,exes])=>`
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--txd);margin-bottom:6px">${grp}</div>
+          <div class="rday-groups">${exes.map(ex=>{const sid='re-'+day.id+'-'+ex.replace(/[^a-z0-9]/gi,'_');return`
+            <input type="checkbox" class="rgchk" id="${sid}" ${day.exercises.includes(ex)?'checked':''} data-ex="${ex.replace(/"/g,'&quot;')}" onchange="toggleRoutineExercise(${day.id},this.dataset.ex,this.checked)">
+            <label class="rglbl" for="${sid}">${ex}</label>`}).join('')}
+          </div>
+        </div>`).join('')
+      :'<p style="font-size:12px;color:var(--txd)">Charge un fichier CSV pour sélectionner les exercices.</p>'}
+    </div>`).join('');
+}
+function refreshFiltersAndViews(){
+  if(!allData.length)return;
+  const sums=bsum(allData);
+  populateFilters(sums);
+  renderGrid(sums,document.getElementById('filterMuscle').value,document.getElementById('filterSort').value);
+  renderGoals(allData,document.getElementById('goalFilter').value);
+  renderProgression(allData);
+  renderSeance();
+}
+function addRoutineDay(){
+  routine.push({id:rdaySeq++,name:'Jour '+(routine.length+1),exercises:[]});
+  saveRoutine();renderRoutine();refreshFiltersAndViews();
+}
+function removeRoutineDay(id){
+  routine=routine.filter(d=>d.id!==id);
+  saveRoutine();renderRoutine();refreshFiltersAndViews();
+}
+function toggleRoutineExercise(id,exercise,checked){
+  const day=routine.find(d=>d.id===id);if(!day)return;
+  if(checked){if(!day.exercises.includes(exercise))day.exercises.push(exercise)}
+  else{day.exercises=day.exercises.filter(e=>e!==exercise)}
+  saveRoutine();
+  // Synchroniser la séance active si elle correspond à cette routine
+  if(activeSession && activeSession.routineDayId === id){
+    syncActiveSessionWithRoutine(day);
+  }
+  refreshFiltersAndViews();
+}
+function syncActiveSessionWithRoutine(day){
+  if(!activeSession)return;
+  const sums=bsum(allData);
+  const currentNames=activeSession.exercises.map(e=>e.name);
+  // Retirer les exercices supprimés de la routine (sauf s'ils ont des sets remplis)
+  activeSession.exercises=activeSession.exercises.filter(ex=>
+    day.exercises.includes(ex.name)||ex.sets.some(s=>s.done||s.w||s.r));
+  // Ajouter les nouveaux exercices de la routine
+  const exOrder=activeSession.exercises.map(e=>e.name);
+  const goals=genGoals(allData,exOrder);
+  for(const exName of day.exercises){
+    if(currentNames.includes(exName))continue;
+    const sum=sums.find(s=>s.name===exName);
+    if(!sum)continue;
+    const goal=goals.find(g=>g.exercise===exName);
+    let lastW=null,lastR=null;
+    if(sum){
+      const dates=Object.keys(sum.sessions).sort();
+      const lastSets=sum.sessions[dates[dates.length-1]];
+      const mxW=Math.max(...lastSets.map(r=>r.weight));
+      const heavy=lastSets.filter(r=>r.weight===mxW);
+      lastW=mxW;lastR=Math.round(heavy.reduce((s,r)=>s+r.reps,0)/heavy.length);
+    }
+    const preW=goal?goal.gW:(lastW||20);
+    const preR=goal?goal.gR:(lastR||10);
+    const nSets=Math.round(goal?goal.gSets:3);
+    activeSession.exercises.push({
+      name:exName,group:sum?sum.group:dg(exName),
+      goal:goal?{gW:goal.gW,gR:goal.gR,gSets:goal.gSets}:null,
+      lastW,lastR,rec1:sum?sum.mx1:null,
+      sets:Array.from({length:Math.max(1,nSets)},(_,i)=>i===0?{w:preW,r:preR,done:false}:{w:null,r:null,done:false})
+    });
+  }
+  localStorage.setItem('ft-active-session',JSON.stringify(activeSession));
+}
+renderRoutine();
+
+// ═══ FILTERS ═══
+function populateFilters(sums){
+  const groups=[...new Set(sums.map(e=>e.group))].sort();
+  function buildSel(el,allLabel){
+    const prev=el.value;
+    el.innerHTML=`<option value="all">${allLabel}</option>`;
+    groups.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;el.appendChild(o)});
+    if(routine.length){
+      const og=document.createElement('optgroup');og.label='Routine';
+      routine.forEach(d=>{const o=document.createElement('option');o.value='routine:'+d.id;o.textContent=d.name+(d.exercises.length?' ('+d.exercises.length+' ex.)':'');og.appendChild(o)});
+      el.appendChild(og);
+    }
+    if([...el.options].some(o=>o.value===prev))el.value=prev;
+  }
+  buildSel(document.getElementById('filterMuscle'),'Tous les groupes');
+  buildSel(document.getElementById('goalFilter'),'Tous les groupes');
+}
+
+// ═══ TABS ═══
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');document.getElementById('sec-'+t.dataset.tab).classList.add('active');
+  if(t.dataset.tab==='seance')renderSeance();
+}));
+
+// ═══ INIT ═══
+function init(data){
+  rawCSVData=data;rebuildAllData();const sums=bsum(allData);
+  renderHeader(allData);renderStats(allData);populateFilters(sums);
+  renderGrid(sums,'all','sessions');renderMuscles(allData);renderGoals(allData,'all');renderRoutine();
+  renderProgression(allData);renderSeance();
+  document.getElementById('filterMuscle').onchange=e=>renderGrid(bsum(allData),e.target.value,document.getElementById('filterSort').value);
+  document.getElementById('filterSort').onchange=e=>renderGrid(bsum(allData),document.getElementById('filterMuscle').value,e.target.value);
+  document.getElementById('goalFilter').onchange=e=>{goalOrder=[];renderGoals(allData,e.target.value);};
+  const elOverload=document.getElementById('pgOverload');
+  const elJump=document.getElementById('pgJump');
+  elOverload.value=param1RMOverload;
+  elJump.value=paramMaxJump;
+  elOverload.onchange=e=>{const v=parseFloat(e.target.value);param1RMOverload=isNaN(v)?5:v;saveGoalParams();renderProgression(allData);renderGoals(allData,document.getElementById('goalFilter').value);};
+  elJump.onchange=e=>{const v=parseFloat(e.target.value);paramMaxJump=isNaN(v)?2:v;saveGoalParams();renderProgression(allData);renderGoals(allData,document.getElementById('goalFilter').value);};
+  const elFormula=document.getElementById('pgFormula');
+  elFormula.value=rmFormula;
+  elFormula.onchange=e=>{rmFormula=e.target.value;localStorage.setItem('ft-rm-formula',rmFormula);allData.forEach(r=>r.est1RM=calc1RM(r.weight,r.reps));refreshFiltersAndViews();renderGoals(allData,document.getElementById('goalFilter').value);};
+  const elRange=document.getElementById('pgRange');
+  elRange.value=repRange;
+  elRange.onchange=e=>{repRange=e.target.value;localStorage.setItem('ft-rep-range',repRange);refreshFiltersAndViews();renderGoals(allData,document.getElementById('goalFilter').value);};
+  const elFatigue=document.getElementById('pgFatigue');
+  elFatigue.value=fatigueFactor;
+  elFatigue.onchange=e=>{const v=parseFloat(e.target.value);fatigueFactor=isNaN(v)?0.95:Math.max(0.9,Math.min(1,v));localStorage.setItem('ft-fatigue-factor',String(fatigueFactor));renderGoals(allData,document.getElementById('goalFilter').value);renderSeance();};
+  document.getElementById('uploadScreen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+}
+
+// ═══ FILE UPLOAD ═══
+function handleFile(f){if(!f||!f.name.toLowerCase().endsWith('.csv'))return;const reader=new FileReader();reader.onload=e=>{let text=e.target.result;if(text.includes('Ã©')||text.includes('Ã ')){try{const decoder=new TextDecoder('windows-1252');const bytes=new Uint8Array(text.length);for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);text=decoder.decode(bytes)}catch(e){}}const d=parseCSV(text);if(!d.length){alert('Aucune donnée trouvée.');return}init(d)};reader.readAsText(f)}
+const uz=document.getElementById('uploadZone'),fi=document.getElementById('fileInput');
+fi.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0])});
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('dragover')});
+uz.addEventListener('dragleave',()=>uz.classList.remove('dragover'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('dragover');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+document.getElementById('btnReload').addEventListener('click',()=>{Object.keys(CI).forEach(dc);document.getElementById('dashboard').style.display='none';document.getElementById('uploadScreen').style.display='flex';fi.value=''});
+
+// ══════════════════════════════════════════
+// SÉANCE (LOGBOOK)
+// ══════════════════════════════════════════
+let rawCSVData = [];
+let activeSession = JSON.parse(localStorage.getItem('ft-active-session') || 'null');
+
+function sessionsToRows(sessions) {
+  const rows = [];
+  for (const sess of sessions) {
+    for (const ex of sess.exercises) {
+      ex.sets.forEach((s, idx) => {
+        if (s.w > 0 && s.r > 0) rows.push({
+          date: sess.date, workout: sess.dayName, exercise: ex.name,
+          set: idx + 1, reps: s.r, weight: s.w,
+          unit: 'kg', volume: s.w * s.r, est1RM: e1rm(s.w, s.r)
+        });
+      });
+    }
+  }
+  return rows;
+}
+
+function rebuildAllData() {
+  const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+  const sessionRows = sessionsToRows(sessions);
+  const csvKeys = new Set(rawCSVData.map(r => `${r.date}|${r.exercise}|${r.set}`));
+  const newRows = sessionRows.filter(r => !csvKeys.has(`${r.date}|${r.exercise}|${r.set}`));
+  allData = [...rawCSVData, ...newRows];
+}
+
+function getLastSessionOrder(data, exerciseNames) {
+  // Retourne l'ordre des exercices dans la dernière séance contenant ces exercices
+  const byDate = {};
+  data.forEach(r => { if (!byDate[r.date]) byDate[r.date] = []; byDate[r.date].push(r); });
+  const dates = Object.keys(byDate).sort();
+  if (!dates.length) return [];
+  // Si un filtre est fourni, trouver la dernière date contenant au moins un de ces exercices
+  let targetDate = null;
+  if (exerciseNames && exerciseNames.length) {
+    const nameSet = new Set(exerciseNames);
+    for (let i = dates.length - 1; i >= 0; i--) {
+      if (byDate[dates[i]].some(r => nameSet.has(r.exercise))) { targetDate = dates[i]; break; }
+    }
+  }
+  if (!targetDate) targetDate = dates[dates.length - 1];
+  const lastRows = byDate[targetDate];
+  const seen = new Set(), order = [];
+  lastRows.forEach(r => { if (!seen.has(r.exercise)) { seen.add(r.exercise); order.push(r.exercise); } });
+  return order;
+}
+
+function startSession(dayId) {
+  const day = routine.find(d => d.id === dayId);
+  if (!day || !day.exercises.length) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const sums = bsum(allData);
+  // Tri auto : ordre de la dernière séance CSV, exercices absents à la fin
+  const lastOrder = getLastSessionOrder(rawCSVData, day.exercises);
+  const sortedExNames = [...day.exercises].sort((a, b) => {
+    const ia = lastOrder.indexOf(a), ib = lastOrder.indexOf(b);
+    if (ia === -1 && ib === -1) return 0;
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
+  // Calculer les goals avec fatigue par groupe musculaire
+  const filteredNames = sortedExNames.filter(exName => sums.some(s => s.name === exName));
+  const goals = genGoals(allData, filteredNames);
+  activeSession = {
+    date: today,
+    routineDayId: dayId,
+    dayName: day.name,
+    exercises: filteredNames.map(exName => {
+      const goal = goals.find(g => g.exercise === exName);
+      const sum = sums.find(s => s.name === exName);
+      let lastW = null, lastR = null;
+      if (sum) {
+        const dates = Object.keys(sum.sessions).sort();
+        const lastSets = sum.sessions[dates[dates.length - 1]];
+        const mxW = Math.max(...lastSets.map(r => r.weight));
+        const heavy = lastSets.filter(r => r.weight === mxW);
+        lastW = mxW;
+        lastR = Math.round(heavy.reduce((s, r) => s + r.reps, 0) / heavy.length);
+      }
+      const preW = goal ? goal.gW : (lastW || 20);
+      const preR = goal ? goal.gR : (lastR || 10);
+      const nSets = 3;
+      return {
+        name: exName,
+        group: sum ? sum.group : dg(exName),
+        goal: goal ? { gW: goal.gW, gR: goal.gR, gSets: goal.gSets } : null,
+        lastW, lastR,
+        rec1: sum ? sum.mx1 : null,
+        sets: Array.from({ length: Math.max(1, nSets) }, (_, i) => i === 0 ? { w: preW, r: preR, done: false } : { w: null, r: null, done: false })
+      };
+    })
+  };
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  renderSeance();
+}
+
+function updateSetField(exIdx, setIdx, field, val) {
+  const v = parseFloat(val);
+  activeSession.exercises[exIdx].sets[setIdx][field] = isNaN(v) ? null : v;
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  updateEquivHighlight(exIdx);
+}
+function updateSetWeight(exIdx, setIdx, val) {
+  const w = parseFloat(val);
+  const ex = activeSession.exercises[exIdx];
+  ex.sets[setIdx].w = isNaN(w) ? null : w;
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  updateEquivHighlight(exIdx);
+}
+function updateEquivHighlight(exIdx) {
+  const ex = activeSession.exercises[exIdx];
+  // Set de référence : premier non coché, sinon le dernier coché
+  let activeSet = ex.sets.find(s => !s.done);
+  if (!activeSet || !activeSet.w || activeSet.w <= 0) {
+    // Fallback : dernier set coché (on vient de cocher)
+    const doneSets = ex.sets.filter(s => s.done && s.w > 0);
+    activeSet = doneSets.length ? doneSets[doneSets.length - 1] : null;
+  }
+  if (!activeSet || !activeSet.w || activeSet.w <= 0) return;
+  const seanceOrder = activeSession.exercises.map(e => e.name);
+  const liveGoals = genGoals(allData, seanceOrder);
+  const liveSums = bsum(allData);
+  const liveGoal = liveGoals.find(g => g.exercise === ex.name);
+  const liveSum = liveSums.find(s => s.name === ex.name);
+  // fatigue déjà appliquée dans liveGoal via genGoals(seanceOrder)
+  const rec1raw = liveGoal ? e1rm(liveGoal.gW, liveGoal.gR) : (liveSum ? liveSum.mx1 : ex.rec1);
+  // Appliquer la fatigue sur le rec1 si pas de goal (fallback historique)
+  let grpPos=0;
+  for(let i=0;i<exIdx;i++){if(activeSession.exercises[i].group===ex.group)grpPos++;}
+  const fatigueCoeff = (fatigueFactor < 1) ? Math.pow(fatigueFactor, grpPos) : 1;
+  const rec1 = liveGoal ? rec1raw : (rec1raw ? rec1raw * fatigueCoeff : rec1raw);
+  if (!rec1) return;
+  // Surbrillance : ligne dont le poids théorique est le plus proche du poids entré
+  const rng = getRepRange();
+  let targetR = rng.eqFrom, minDiff = Infinity;
+  for (let r = rng.eqFrom; r <= rng.eqTo; r++) {
+    const diff = Math.abs(calcWeight(rec1, r) - activeSet.w);
+    if (diff < minDiff) { minDiff = diff; targetR = r; }
+  }
+  for (let r = rng.eqFrom; r <= rng.eqTo; r++) {
+    const row = document.getElementById(`eq-${exIdx}-${r}`);
+    if (!row) continue;
+    const isGoal = r === targetR;
+    row.style.background = isGoal ? 'var(--acd)' : '';
+    const cells = row.querySelectorAll('td');
+    if (cells[0]) cells[0].style.color = isGoal ? 'var(--ac)' : 'var(--txd)';
+    if (cells[1]) { cells[1].style.color = isGoal ? 'var(--ac)' : 'var(--tx)'; cells[1].style.fontWeight = isGoal ? '700' : '500'; }
+  }
+  // % relatif au 1RM objectif par série cochée uniquement
+  const percEl = document.getElementById(`eqp-${exIdx}`);
+  if (percEl) {
+    const goalRm1 = rec1; // 1RM objectif (avec fatigue appliquée)
+    if (goalRm1) {
+      const fmtP = v => v >= 0 ? `<span style="font-size:10px;color:var(--gn)">${v>0?'+':''}${v}%</span>` : `<span style="font-size:10px;color:var(--red)">${v}%</span>`;
+      const parts = [];
+      ex.sets.forEach(s => {
+        if (s.done && s.w > 0 && s.r > 0) {
+          const p = Math.round((calc1RM(s.w, s.r) / goalRm1 - 1) * 1000) / 10;
+          parts.push(fmtP(p));
+        }
+      });
+      percEl.innerHTML = parts.length ? parts.join(' ') : '';
+    }
+  }
+}
+
+function addSet(exIdx) {
+  const ex = activeSession.exercises[exIdx];
+  ex.sets.push({ w: null, r: null, done: false });
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  renderSeance();
+}
+
+function removeSet(exIdx, setIdx) {
+  const sets = activeSession.exercises[exIdx].sets;
+  if (sets[setIdx].done) return;
+  sets.splice(setIdx, 1);
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  renderSeance();
+}
+function removeSessionExercise(exIdx) {
+  if (activeSession.exercises[exIdx].sets.some(s => s.done)) return;
+  activeSession.exercises.splice(exIdx, 1);
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  renderSeance();
+}
+function moveExercise(fromIdx, toIdx) {
+  if (toIdx < 0 || toIdx >= activeSession.exercises.length) return;
+  const [ex] = activeSession.exercises.splice(fromIdx, 1);
+  activeSession.exercises.splice(toIdx, 0, ex);
+  // Recalculer le pré-remplissage du 1er set non modifié avec la fatigue ajustée
+  if (fatigueFactor < 1) {
+    const seanceOrder = activeSession.exercises.map(e => e.name);
+    const goals = genGoals(allData, seanceOrder);
+    activeSession.exercises.forEach(ex => {
+      const goal = goals.find(g => g.exercise === ex.name);
+      if (!goal) return;
+      const firstSet = ex.sets[0];
+      // Ne mettre à jour que si le set n'a pas été coché (pas encore joué)
+      if (firstSet && !firstSet.done) {
+        firstSet.w = goal.gW;
+        firstSet.r = goal.gR;
+      }
+    });
+  }
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  renderSeance();
+}
+
+let dragExIdx = null;
+function onExDragStart(e, idx) { dragExIdx = idx; e.dataTransfer.effectAllowed = 'move'; e.currentTarget.classList.add('dragging'); }
+function onExDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+function onExDragEnter(e, el) { e.preventDefault(); el.classList.add('drag-over'); }
+function onExDragLeave(e, el) { if (!el.contains(e.relatedTarget)) el.classList.remove('drag-over'); }
+function onExDrop(e, toIdx) { e.preventDefault(); if (dragExIdx !== null && dragExIdx !== toIdx) moveExercise(dragExIdx, toIdx); dragExIdx = null; }
+function onExDragEnd() { dragExIdx = null; document.querySelectorAll('.gc').forEach(el => { el.classList.remove('dragging','drag-over'); }); }
+
+
+
+function toggleSetDone(exIdx, setIdx, checked) {
+  const sets = activeSession.exercises[exIdx].sets;
+  const s = sets[setIdx];
+  const reject = () => { const cb = document.querySelector(`#sr-${exIdx}-${setIdx} input[type="checkbox"]`); if (cb) cb.checked = !checked; };
+  if (checked && (!s.w || s.w <= 0 || !s.r || s.r <= 0)) { reject(); return; }
+  if (checked && setIdx > 0 && !sets[setIdx - 1].done) { reject(); return; }
+  if (!checked && setIdx < sets.length - 1 && sets[setIdx + 1].done) { reject(); return; }
+  s.done = checked;
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  // Mise à jour visuelle sans re-render complet
+  const row = document.getElementById(`sr-${exIdx}-${setIdx}`);
+  if (row) {
+    row.style.background = checked ? 'rgba(46,213,115,.08)' : '';
+    row.style.opacity = checked ? '.65' : '1';
+    row.querySelectorAll('input[type="number"]').forEach(inp => inp.disabled = checked);
+  }
+  // Met à jour le badge de progression
+  const ex = activeSession.exercises[exIdx];
+  const doneCnt = ex.sets.filter(s => s.done).length;
+  const badge = document.getElementById(`pb-${exIdx}`);
+  if (badge) {
+    badge.textContent = `${doneCnt}/${ex.sets.length}`;
+    badge.style.background = doneCnt === ex.sets.length ? 'rgba(46,213,115,.2)' : 'rgba(165,94,234,.15)';
+    badge.style.color = doneCnt === ex.sets.length ? 'var(--gn)' : 'var(--pu)';
+  }
+  updateEquivHighlight(exIdx);
+}
+
+function renumberSessions(sessions) {
+  const counters = {};
+  sessions.sort((a, b) => a.date.localeCompare(b.date)).forEach(s => {
+    const key = s.routineDayId || 'none';
+    if (!counters[key]) counters[key] = 0;
+    counters[key]++;
+    s.num = counters[key];
+  });
+}
+
+function finishSession() {
+  if (!activeSession) return;
+  // Ne garder que les séries cochées (done) avec des valeurs valides
+  activeSession.exercises.forEach(ex => { ex.sets = ex.sets.filter(s => s.done && s.w > 0 && s.r > 0); });
+  activeSession.exercises = activeSession.exercises.filter(ex => ex.sets.length > 0);
+  if (!activeSession.exercises.length) {
+    if (!confirm('Aucune série enregistrée. Abandonner la séance ?')) return;
+    activeSession = null;
+    localStorage.removeItem('ft-active-session');
+    renderSeance();
+    return;
+  }
+  const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+  sessions.push({ ...activeSession, num: 0 });
+  renumberSessions(sessions);
+  localStorage.setItem('ft-sessions', JSON.stringify(sessions));
+  activeSession = null;
+  localStorage.removeItem('ft-active-session');
+  rebuildAllData();
+  refreshFiltersAndViews();
+  renderSeance();
+}
+
+function cancelSession() {
+  if (!confirm('Abandonner la séance en cours ?')) return;
+  activeSession = null;
+  localStorage.removeItem('ft-active-session');
+  rebuildAllData(); refreshFiltersAndViews();
+}
+
+function deleteStoredSession(idx) {
+  if (!confirm('Supprimer cette séance ?')) return;
+  const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+  sessions.splice(idx, 1);
+  renumberSessions(sessions);
+  localStorage.setItem('ft-sessions', JSON.stringify(sessions));
+  rebuildAllData();
+  refreshFiltersAndViews();
+  renderSeance();
+}
+function reopenSession(idx) {
+  const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+  activeSession = sessions[idx];
+  activeSession._reopenIdx = idx;
+  localStorage.setItem('ft-active-session', JSON.stringify(activeSession));
+  // Ne pas retirer de la liste tant qu'on n'a pas enregistré
+  renderSeance();
+}
+
+function saveReopenedSession() {
+  if (!activeSession || activeSession._reopenIdx == null) return;
+  const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+  // Ne garder que les séries cochées avec valeurs valides
+  activeSession.exercises.forEach(ex => { ex.sets = ex.sets.filter(s => s.done && s.w > 0 && s.r > 0); });
+  activeSession.exercises = activeSession.exercises.filter(ex => ex.sets.length > 0);
+  const idx = activeSession._reopenIdx;
+  const num = activeSession.num;
+  delete activeSession._reopenIdx;
+  activeSession.num = num;
+  sessions[idx] = { ...activeSession };
+  localStorage.setItem('ft-sessions', JSON.stringify(sessions));
+  activeSession = null;
+  localStorage.removeItem('ft-active-session');
+  rebuildAllData();
+  refreshFiltersAndViews();
+  renderSeance();
+}
+
+function closeReopenedSession() {
+  activeSession = null;
+  localStorage.removeItem('ft-active-session');
+  renderSeance();
+}
+
+function exportSessionsCSV() {
+  const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+  if (!sessions.length) { alert('Aucune séance enregistrée.'); return; }
+  const rows = sessionsToRows(sessions);
+  const header = "Date,Nom de l'entraînement,Exercice,Série,Réps,Poids,Unité";
+  const csv = header + '\n' + rows.map(r =>
+    `${r.date},${r.workout},${r.exercise},${r.set},${r.reps},${r.weight},${r.unit}`
+  ).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'forge-seances.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function renderSeance() {
+  const container = document.getElementById('sec-seance');
+  if (!container) return;
+
+  if (!allData.length) {
+    container.innerHTML = '<p style="color:var(--txd);text-align:center;padding:60px 20px">Charge un fichier CSV pour accéder au logbook.</p>';
+    return;
+  }
+
+  if (activeSession) {
+    // ── Séance active ──
+    const d = new Date(activeSession.date + 'T12:00:00');
+    const dateStr = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const inpW = (w) => `width:${w}px;background:var(--sf3);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:10px 8px;font-size:16px;text-align:center;font-family:inherit;transition:.15s`;
+    const thStyle = 'padding:4px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--txd);text-align:center;font-weight:500';
+    // Toujours relire les goals et sums actuels (pas les données stokées dans la session)
+    const seanceOrder = activeSession.exercises.map(ex => ex.name);
+    const liveGoals = genGoals(allData, seanceOrder);
+    const liveSums = bsum(allData);
+    // Position par groupe musculaire pour la fatigue
+    const seanceGrpCnt={}, seanceGrpPos={};
+    activeSession.exercises.forEach((ex,i)=>{const g=ex.group;if(!seanceGrpCnt[g])seanceGrpCnt[g]=0;seanceGrpPos[i]=seanceGrpCnt[g];seanceGrpCnt[g]++;});
+
+    const exHTML = activeSession.exercises.map((ex, exIdx) => {
+      const doneCnt = ex.sets.filter(s => s.done).length;
+      const total = ex.sets.length;
+      const allDone = doneCnt === total;
+      const badgeBg = allDone ? 'rgba(46,213,115,.2)' : 'rgba(165,94,234,.15)';
+      const badgeColor = allDone ? 'var(--gn)' : 'var(--pu)';
+      // Goal et 1RM lus en direct
+      const liveGoal = liveGoals.find(g => g.exercise === ex.name);
+      const liveSum = liveSums.find(s => s.name === ex.name);
+      // 1RM cible : liveGoal a déjà la fatigue (via genGoals+seanceOrder), sinon fallback avec fatigue manuelle
+      const fatigueCoeff = (fatigueFactor < 1) ? Math.pow(fatigueFactor, seanceGrpPos[exIdx]) : 1;
+      const rec1 = liveGoal ? e1rm(liveGoal.gW, liveGoal.gR)
+        : ((liveSum ? liveSum.mx1 : ex.rec1) ? (liveSum ? liveSum.mx1 : ex.rec1) * fatigueCoeff : null);
+      const goalStr = liveGoal
+        ? `Obj : <strong style="color:var(--ac)">${liveGoal.gW}kg</strong> × ${liveGoal.gR} rép${liveGoal.gR > 1 ? 's' : ''}`
+        : '';
+      const lastStr = ex.lastW != null
+        ? `Dernière : ${ex.lastW}kg × ${ex.lastR} rép${ex.lastR > 1 ? 's' : ''}`
+        : 'Premier entraînement';
+      // Surbrillance = reps du premier set non coché (valeur directe, pas Epley)
+      const activeSet = ex.sets.find(s => !s.done);
+      const goalR = activeSet ? activeSet.r : null;
+
+      const setsHTML = ex.sets.map((s, sIdx) => `
+        <tr id="sr-${exIdx}-${sIdx}" style="transition:.2s;${s.done ? 'background:rgba(46,213,115,.08);opacity:.65' : ''}">
+          <td style="padding:6px 10px;text-align:center;width:36px">
+            <input type="checkbox" ${s.done ? 'checked' : ''}
+              style="width:18px;height:18px;cursor:pointer;accent-color:var(--gn)"
+              onchange="toggleSetDone(${exIdx},${sIdx},this.checked)">
+          </td>
+          <td style="padding:6px 8px;color:var(--txd);font-size:12px;text-align:center;width:24px">${sIdx + 1}</td>
+          <td style="padding:5px 6px">
+            <input type="number" value="${s.w ?? ''}" step="any" min="0"
+              placeholder="kg"
+              style="${inpW(80)}"
+              ${s.done ? 'disabled' : ''}
+              oninput="updateSetWeight(${exIdx},${sIdx},this.value)"
+              onchange="updateSetField(${exIdx},${sIdx},'w',this.value)">
+          </td>
+          <td style="padding:5px 6px">
+            <input id="ri-${exIdx}-${sIdx}" type="number" value="${s.r ?? ''}" step="1" min="1"
+              placeholder="reps"
+              style="${inpW(80)}"
+              ${s.done ? 'disabled' : ''}
+              onchange="updateSetField(${exIdx},${sIdx},'r',this.value)">
+          </td>
+          <td style="padding:5px 4px">
+            <button onclick="removeSet(${exIdx},${sIdx})"
+              style="background:none;border:none;color:var(--txd);font-size:18px;padding:4px 8px;border-radius:4px;line-height:1;${s.done?'visibility:hidden;cursor:default':'cursor:pointer'}"
+              ${s.done?'disabled':''}
+              onmouseover="if(!this.disabled)this.style.color='var(--red)'" onmouseout="this.style.color='var(--txd)'">×</button>
+          </td>
+        </tr>`).join('');
+
+      // ── Tableau d'équivalences vertical 3 colonnes (12 éléments) ──
+      const inc = gymIncrement(ex.name);
+      const offset = gymOffset(ex.name);
+      let refHTML = '';
+      if (rec1) {
+        const rng = getRepRange();
+        const eqF = rng.eqFrom, eqT = rng.eqTo; // 12 éléments, 3 colonnes de 4
+        const thS = `padding:4px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--txd);font-weight:500;text-align:center`;
+        const mkTbl = (from, to, borderR) => {
+          const rows = [];
+          for (let r = from; r <= to; r++) {
+            const w = calcWeight(rec1, r).toFixed(1);
+            const isGoal = r === goalR;
+            rows.push(`<tr id="eq-${exIdx}-${r}" style="${isGoal?'background:var(--acd)':''}">
+              <td style="padding:5px 12px;font-size:12px;text-align:center;color:${isGoal?'var(--ac)':'var(--txd)'}">×${r}</td>
+              <td style="padding:5px 12px;font-size:13px;font-weight:${isGoal?'700':'500'};color:${isGoal?'var(--ac)':'var(--tx)'}">${w}<span style="font-size:10px;font-weight:400;color:var(--txd)">kg</span></td>
+            </tr>`);
+          }
+          return `<table style="border-collapse:collapse${borderR?';border-right:1px solid var(--bd)':''}">
+            <thead><tr><th style="${thS}">Reps</th><th style="${thS}">Charge</th></tr></thead>
+            <tbody>${rows.join('')}</tbody>
+          </table>`;
+        };
+        const rmPercStr = `<span id="eqp-${exIdx}" style="margin-left:6px"></span>`;
+        refHTML = `<div style="background:var(--sf2);border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex-shrink:0;align-self:flex-start">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--txd);padding:8px 12px 6px;border-bottom:1px solid var(--bd);font-weight:500">1 RM${rmPercStr}</div>
+          <div style="display:flex">${mkTbl(eqF,eqF+3,true)}${mkTbl(eqF+4,eqF+7,true)}${mkTbl(eqF+8,eqT,false)}</div>
+        </div>`;
+      }
+
+      return `<div class="gc" ${!isMobile?`draggable="true" data-ex-idx="${exIdx}"
+          ondragstart="onExDragStart(event,${exIdx})" ondragover="onExDragOver(event)" ondragenter="onExDragEnter(event,this)" ondragleave="onExDragLeave(event,this)" ondrop="onExDrop(event,${exIdx})" ondragend="onExDragEnd()"`:''}>
+
+        <div class="gh">
+          <div>
+            <div class="gex"><span style="color:var(--txd);font-weight:500;margin-right:6px;font-size:12px">${exIdx+1}.</span>${ex.name}${seanceGrpPos[exIdx]>0&&fatigueFactor<1?`<span style="font-size:10px;color:var(--or);margin-left:6px;opacity:.8">−${Math.round((1-Math.pow(fatigueFactor,seanceGrpPos[exIdx]))*1000)/10}%</span>`:''}</div>
+            <div style="font-size:11px;color:var(--txd);margin-top:3px">${goalStr}${goalStr && lastStr ? ' &nbsp;·&nbsp; ' : ''}${lastStr}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span class="gbdg" style="background:rgba(255,255,255,.06);color:var(--txd)">${ex.group}</span>
+            <span id="pb-${exIdx}" class="gbdg" style="background:${badgeBg};color:${badgeColor}">${doneCnt}/${total}</span>
+            <div style="display:flex;flex-direction:column;gap:1px">
+              <button onclick="moveExercise(${exIdx},${exIdx-1})" class="mv-btn" ${exIdx===0?'disabled style="background:none;border:none;color:var(--sf3);cursor:default;font-size:14px;padding:1px 5px;line-height:1"':'style="background:none;border:none;color:var(--txd);cursor:pointer;font-size:14px;padding:1px 5px;line-height:1"'}>▲</button>
+              <button onclick="moveExercise(${exIdx},${exIdx+1})" class="mv-btn" ${exIdx===activeSession.exercises.length-1?'disabled style="background:none;border:none;color:var(--sf3);cursor:default;font-size:14px;padding:1px 5px;line-height:1"':'style="background:none;border:none;color:var(--txd);cursor:pointer;font-size:14px;padding:1px 5px;line-height:1"'}>▼</button>
+            </div>
+            <button onclick="removeSessionExercise(${exIdx})"
+              style="background:none;border:none;color:var(--txd);cursor:pointer;font-size:18px;padding:4px 6px;border-radius:4px;line-height:1"
+              title="Retirer cet exercice de la séance"
+              onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--txd)'">×</button>
+          </div>
+        </div>
+        <div class="seance-body" style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;justify-content:center">
+          <div style="flex:0 0 auto">
+            <table style="border-collapse:collapse;margin-bottom:10px">
+              <thead><tr>
+                <th style="${thStyle};width:36px"></th>
+                <th style="${thStyle};width:24px">#</th>
+                <th style="${thStyle}">kg</th>
+                <th style="${thStyle}">Reps</th>
+                <th></th>
+              </tr></thead>
+              <tbody>${setsHTML}</tbody>
+            </table>
+            <button onclick="addSet(${exIdx})"
+              style="background:none;border:1px dashed var(--bd);color:var(--txd);border-radius:8px;padding:7px 0;font-size:12px;cursor:pointer;width:100%;transition:.2s"
+              onmouseover="this.style.borderColor='var(--ac)';this.style.color='var(--ac)'"
+              onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--txd)'">+ Série</button>
+          </div>
+          ${refHTML}
+        </div>
+      </div>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:20px;font-weight:700">${activeSession.dayName}</div>
+          <div style="font-size:13px;color:var(--txd);margin-top:3px">${dateStr}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          ${activeSession._reopenIdx != null
+            ? `<button onclick="closeReopenedSession()" class="btn-r" style="color:var(--txd);border-color:var(--bd)">✕ Fermer</button>
+               <button onclick="saveReopenedSession()"
+                 style="background:var(--ac);color:#0c0c0e;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer">✓ Enregistrer</button>`
+            : `<button onclick="cancelSession()" class="btn-r" style="color:var(--red);border-color:rgba(255,77,106,.3)">✕ Abandonner</button>
+               <button onclick="finishSession()"
+                 style="background:var(--ac);color:#0c0c0e;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer">✓ Terminer</button>`}
+        </div>
+      </div>
+      ${exHTML}`;
+    // Initialiser les % d'équivalence uniquement pour les exercices avec des séries cochées
+    activeSession.exercises.forEach((ex, i) => { if (ex.sets.some(s => s.done)) updateEquivHighlight(i); });
+  } else {
+    // ── Accueil ──
+    const sessions = JSON.parse(localStorage.getItem('ft-sessions') || '[]');
+
+    const dayButtons = routine.length
+      ? routine.map(day => `
+        <button onclick="startSession(${day.id})"
+          style="background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:var(--rs);padding:14px 18px;font-size:14px;cursor:pointer;transition:.2s;text-align:left;width:100%"
+          onmouseover="this.style.borderColor='var(--ac)';this.style.color='var(--ac)'"
+          onmouseout="this.style.borderColor='var(--bd)';this.style.color='var(--tx)'">
+          <div style="font-weight:600">${day.name}</div>
+          <div style="font-size:11px;color:var(--txd);margin-top:3px">${day.exercises.length} exercice${day.exercises.length !== 1 ? 's' : ''}</div>
+        </button>`).join('')
+      : '<p style="color:var(--txd);font-size:13px">Configure ta routine dans l\'onglet Routine pour commencer.</p>';
+
+    const histHTML = sessions.length
+      ? sessions.slice().sort((a, b) => (a.num || 0) - (b.num || 0)).map((sess, _, arr) => {
+          const idx = sessions.indexOf(sess);
+          const d2 = new Date(sess.date + 'T12:00:00');
+          const ds = d2.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+          const totalSets = sess.exercises.reduce((s, ex) => s + ex.sets.filter(s => s.w > 0 && s.r > 0).length, 0);
+          const exNames = sess.exercises.map(e => e.name).slice(0, 3).join(', ') + (sess.exercises.length > 3 ? '…' : '');
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);margin-bottom:8px">
+            <div>
+              <div style="font-size:13px;font-weight:600">${sess.num ? `<span style="font-size:11px;color:var(--txd);font-weight:500;margin-right:6px">#${sess.num}</span>` : ''}${sess.dayName} <span style="font-weight:400;color:var(--txd)">· ${ds}</span></div>
+              <div style="font-size:11px;color:var(--txd);margin-top:2px">${totalSets} série${totalSets > 1 ? 's' : ''} · ${exNames}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button onclick="reopenSession(${idx})" class="btn-r"
+                style="font-size:12px;padding:6px 12px">↩ Rouvrir</button>
+              <button onclick="deleteStoredSession(${idx})"
+                style="background:none;border:none;color:var(--txd);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:4px"
+                onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--txd)'">×</button>
+            </div>
+          </div>`;
+        }).join('')
+      : '';
+
+    container.innerHTML = `
+      <div style="margin-bottom:28px">
+        <div style="font-size:15px;font-weight:600;margin-bottom:12px">Démarrer une séance</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">${dayButtons}</div>
+      </div>
+      ${sessions.length ? `
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:15px;font-weight:600">Séances enregistrées <span style="font-size:11px;color:var(--txd);font-weight:400">(${sessions.length})</span></div>
+          <button onclick="exportSessionsCSV()" class="btn-r">&#8659; Exporter CSV</button>
+        </div>
+        ${histHTML}
+      </div>` : ''}`;
+  }
+}
+
+// ═══ CONFIG EXPORT / IMPORT ═══
+function exportConfig(){
+  const cfg={
+    routine:localStorage.getItem('ft-routine')||'[]',
+    rdaySeq:localStorage.getItem('ft-routine-seq')||'1',
+    progConfig:localStorage.getItem('ft-prog-config')||'{}',
+    paramOverload:localStorage.getItem('ft-param-overload')||'5',
+    paramMaxJump:localStorage.getItem('ft-param-maxjump')||'2',
+    rmFormula:localStorage.getItem('ft-rm-formula')||'wathan',
+    repRange:localStorage.getItem('ft-rep-range')||'hypertrophie',
+    fatigueFactor:localStorage.getItem('ft-fatigue-factor')||'0.95'
+  };
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));
+  a.download='forge-config.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+document.getElementById('cfgInput').addEventListener('change',function(){
+  const f=this.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const cfg=JSON.parse(e.target.result);
+      if(cfg.routine)localStorage.setItem('ft-routine',cfg.routine);
+      if(cfg.rdaySeq)localStorage.setItem('ft-routine-seq',cfg.rdaySeq);
+      if(cfg.progConfig)localStorage.setItem('ft-prog-config',cfg.progConfig);
+      if(cfg.paramOverload)localStorage.setItem('ft-param-overload',cfg.paramOverload);
+      if(cfg.paramMaxJump)localStorage.setItem('ft-param-maxjump',cfg.paramMaxJump);
+      if(cfg.rmFormula)localStorage.setItem('ft-rm-formula',cfg.rmFormula);
+      if(cfg.repRange)localStorage.setItem('ft-rep-range',cfg.repRange);
+      if(cfg.fatigueFactor)localStorage.setItem('ft-fatigue-factor',cfg.fatigueFactor);
+      // Recharger routine et paramètres en mémoire
+      routine=JSON.parse(localStorage.getItem('ft-routine')||'[]');
+      rdaySeq=routine.length?Math.max(...routine.map(d=>d.id))+1:1;
+      param1RMOverload=parseFloat(localStorage.getItem('ft-param-overload')||'5');
+      paramMaxJump=parseFloat(localStorage.getItem('ft-param-maxjump')||'2');
+      rmFormula=localStorage.getItem('ft-rm-formula')||'wathan';
+      repRange=localStorage.getItem('ft-rep-range')||'hypertrophie';
+      fatigueFactor=parseFloat(localStorage.getItem('ft-fatigue-factor')||'0.95');
+      renderRoutine();
+      if(allData.length){
+        allData.forEach(r=>r.est1RM=calc1RM(r.weight,r.reps));
+        refreshFiltersAndViews();
+        const elO=document.getElementById('pgOverload'),elJ=document.getElementById('pgJump'),elF=document.getElementById('pgFormula'),elR=document.getElementById('pgRange');
+        if(elO)elO.value=param1RMOverload;
+        if(elJ)elJ.value=paramMaxJump;
+        if(elF)elF.value=rmFormula;
+        if(elR)elR.value=repRange;
+        const elFa=document.getElementById('pgFatigue');if(elFa)elFa.value=fatigueFactor;
+      }
+      alert('Configuration importée ✓');
+    }catch(err){alert('Fichier invalide.');}
+  };
+  reader.readAsText(f);
+  this.value='';
+});
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');</script>
+</body>
+</html>
